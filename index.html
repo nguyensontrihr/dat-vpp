@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đặt văn phòng phẩm – VIETMAP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --blue:#0A4AB8; --blue2:#1E6FD9; --line:#D5DFEE; --bg:#F5F8FC; --muted:#5B6B82; --ok:#1B7F3B; --warn:#B35C00; --err:#B42318; --inp:#FFF8DC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; font-size:13.5px; color:#1C2A3F; background:var(--bg); }
+  .top { position:sticky; top:0; z-index:20; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:10px 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:17px; color:var(--blue); }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .sp { flex:1; }
+  nav { display:flex; gap:4px; padding:8px 20px 0; flex-wrap:wrap; background:var(--bg); border-bottom:1px solid var(--line); }
+  nav button { border:1px solid var(--line); border-bottom:0; background:#EAF0F8; color:var(--muted); padding:7px 14px; border-radius:8px 8px 0 0; font-weight:600; }
+  nav button.on { background:#fff; color:var(--blue); }
+  main { padding:16px 20px 60px; max-width:1500px; }
+  h2 { font-size:18px; color:var(--blue); margin:0 0 4px; }
+  h3 { font-size:15px; color:var(--blue); margin:18px 0 6px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+  .lbl { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  .val { font-size:15px; font-weight:600; margin-top:2px; }
+  .kv { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px 18px; }
+  button { font:inherit; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .primary { background:var(--blue); color:#fff; border:0; padding:8px 18px; font-weight:700; }
+  .primary:hover:not(:disabled) { background:#083C96; }
+  .big { font-size:18px; padding:13px 36px; letter-spacing:.03em; }
+  .ghost { background:#fff; border:1px solid var(--line); color:var(--blue); padding:6px 12px; }
+  .ghost:hover { border-color:var(--blue2); }
+  .pend.ok { background:#E7F6EC; color:var(--ok, #1E7B3C); }
+  .pend { background:#FFF4E5; color:var(--warn); border-radius:20px; padding:4px 12px; font-weight:600; font-size:12.5px; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; background:#fff; }
+  th, td { border:1px solid var(--line); padding:4px 6px; text-align:center; vertical-align:middle; }
+  th { background:var(--blue2); color:#fff; font-weight:600; }
+  .wrap th { position:sticky; top:0; z-index:2; }
+  th.cur { background:#B45309; }
+  td.l, th.l { text-align:left; }
+  td.r { text-align:right; font-variant-numeric:tabular-nums; }
+  td.cur { background:#FFFBEA; }
+  tr.on td { background:#E6F0FF; }
+  tr.on td.cur { background:#FFF0B8; }
+  tr.stop td { color:#9CA3AF; text-decoration:line-through; }
+  tr.tot td { font-weight:700; background:#F0F5FC; }
+  td.has { background:#E6F0FF; font-weight:700; color:var(--blue); cursor:pointer; }
+  td.has:hover, td.sel { background:var(--blue2) !important; color:#fff !important; }
+  td.has small { display:block; font-weight:400; font-size:11px; }
+  td.none { color:#B8C2D0; }
+  .wrap { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:8px; }
+  .wrap table { border:0; }
+  input, select { font:inherit; }
+  input.q { width:48px; text-align:center; border:1px solid #E3C770; background:var(--inp); border-radius:4px; padding:2px; }
+  input.t, select.t { width:100%; min-width:70px; border:1px solid var(--line); border-radius:4px; padding:3px 6px; background:#FFFDF3; }
+  input.t:disabled, select.t:disabled, input.q:disabled { background:#F3F4F6; border-color:#E5E7EB; color:#6B7280; }
+  .bad { border-color:var(--err) !important; background:#FDECEA !important; color:var(--err); }
+  .chg { outline:2px solid #F59E0B; outline-offset:-1px; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin:8px 0 10px; align-items:center; }
+  .filters select, .filters input[type=text] { padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .filters input[type=text] { min-width:240px; }
+  .msg { margin:10px 20px 0; padding:10px 14px; border-radius:8px; display:none; white-space:pre-line; }
+  .msg.ok { display:block; background:#E8F5EC; color:var(--ok); }
+  .msg.warn { display:block; background:#FFF4E5; color:var(--warn); }
+  .msg.err { display:block; background:#FDECEA; color:var(--err); }
+  .warnbox { background:#FFF4E5; color:var(--warn); border-radius:8px; padding:8px 12px; margin:6px 0; font-weight:600; }
+  .tag { display:inline-block; border-radius:12px; padding:1px 9px; font-weight:600; font-size:12px; }
+  .t-ok { background:#DCFCE7; color:#166534; } .t-no { background:#FEE2E2; color:#B91C1C; } .t-w { background:#FEF3C7; color:#92400E; }
+  .hide { display:none !important; }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .tile .n { font-size:22px; font-weight:700; color:var(--blue); }
+  .guide p { margin:3px 0; }
+  .yel { background:#FFF8DC; }
+  .first { text-align:center; padding:50px 20px; }
+  dialog { border:1px solid var(--line); border-radius:12px; padding:22px 26px; width:360px; box-shadow:0 10px 40px rgba(10,40,90,.25); }
+  dialog::backdrop { background:rgba(15,30,60,.35); }
+  dialog label { display:block; margin-top:10px; color:var(--muted); font-size:12.5px; }
+  dialog input { width:100%; margin-top:4px; padding:8px 10px !important; font-size:14px; }
+  @media print {
+    .top, .msg, .noprint { display:none !important; }
+    body { background:#fff; } main { padding:0; } .card { border:0; padding:0; }
+    .wrap { max-height:none; overflow:visible; border:0; } th { position:static; color:#000; background:#DDE7F5 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="top"><header>
+  <div class="brand">ĐẶT VĂN PHÒNG PHẨM <span class="muted" style="font-size:12px;font-weight:400">web v2.0</span></div>
+  <div class="muted" id="hInfo"></div>
+  <div class="sp"></div>
+  <button class="ghost hide" id="pw">Đổi mật khẩu</button>
+  <button class="ghost hide" id="login">Đăng xuất</button>
+  <span class="pend hide" id="pend"></span>
+</header>
+<nav id="tabs"></nav></div>
+<div class="msg" id="msg"></div>
+<main id="view"><div class="card first"><h2>Đang tải…</h2><p class="sub">Nếu trang đứng ở đây lâu, hãy tải lại trang (F5).</p></div></main>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+"use strict";
+// =====================================================================================
+//  Bản web: dữ liệu nằm trên Supabase (bảng cells, giữ nguyên bố cục ô của file Dat_VPP_2027.xlsx).
+//  Mọi số tổng hợp được tính lại ở đây từ dữ liệu gốc (Cài đặt, Danh mục, phiếu từng phòng),
+//  giống hệt công thức trong Excel. Đăng nhập và phân quyền do Supabase kiểm soát.
+// =====================================================================================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const NSM = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const NSR = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const NSP = "http://schemas.openxmlformats.org/package/2006/relationships";
+const NSCT = "http://schemas.openxmlformats.org/package/2006/content-types";
+const XNS = "http://www.w3.org/XML/1998/namespace";
+const SH = { CD: "Cài đặt", DM: "Danh mục", TC: "Trang chủ", TN: "Tổng năm", HD: "Hướng dẫn HR", PB: "Phiên bản", B: "_Đầu", E: "_Cuối", MAU: "Mẫu phòng" };
+const N_ITEM = 250, DM0 = 5, DP0 = 8, ADDR0 = 7, NCC0 = 18, DEPT0 = 32, MAXA = 8, MAXN = 10, MAXD = 30, B2_0 = 21, CHOT0 = 21;
+// Mật khẩu bảo vệ trang tính của file Excel tải xuống: chỉ lưu mã băm theo chuẩn Excel.
+const SHEET_SALT = "1j74ctrmQMJ0+/saItEIAw==", SHEET_HASH = "DTG5fz78sOVzhauzF9lqWvWv03JN3RRA6X/4w1Jtw+X9GifsfPODWbP6GZrbV2kQWuC5yhSz22+jTVjjDyxsiQ==";
+const SKIP_READ = new Set(["Tổng", "Phiếu NCC", "Phiếu giao"]);   // sheet toàn công thức – trang tự tính, không cần đọc
+
+// ======================= ZIP =======================
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+const dec = new TextDecoder(), enc = new TextEncoder();
+async function unzip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), list = [], map = {};
+  let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("File không phải Excel (.xlsx) hợp lệ.");
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const off = dv.getUint32(p + 42, true), name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    const ds = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    const ent = { name, method, crc, csize, usize, data: u8.subarray(ds, ds + csize) };
+    list.push(ent); map[name] = ent;
+  }
+  const z = {
+    list, has: nm => !!map[nm],
+    async bytes(nm) {
+      const f = map[nm]; if (!f) return null; if (f.method === 0) return f.data;
+      return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    },
+    async text(nm) { const b = await z.bytes(nm); return b ? dec.decode(b) : null; }
+  };
+  return z;
+}
+async function deflate(u8) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); }
+async function zipBuild(entries) {      // {name, text} | {name, raw}
+  const parts = [], central = []; let off = 0;
+  for (const f of entries) {
+    let method, crc, csize, usize, data;
+    if (f.raw) ({ method, crc, csize, usize, data } = f.raw);
+    else { const u = enc.encode(f.text); usize = u.length; crc = crc32(u); data = await deflate(u); method = 8; csize = data.length; }
+    const name = enc.encode(f.name);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+    h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, csize, true); h.setUint32(22, usize, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true);
+    c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, csize, true); c.setUint32(24, usize, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + csize;
+  }
+  const csz = central.reduce((s, a) => s + a.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+  end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+// ======================= ĐỌC XLSX =======================
+const xmlDoc = s => new DOMParser().parseFromString(s, "application/xml");
+const tagsNS = (node, ns, t) => Array.from(node.getElementsByTagNameNS(ns, t));
+const textOf = el => tagsNS(el, "*", "t").filter(x => x.parentNode.localName !== "rPh").map(x => x.textContent).join("");
+function colIdx(ref) { let c = 0; for (const ch of ref) { const k = ch.charCodeAt(0); if (k < 65 || k > 90) break; c = c * 26 + (k - 64); } return c; }
+function colName(c) { let s = ""; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = (c - m - 1) / 26; } return s; }
+const sheetPath = t => t.startsWith("/") ? t.slice(1) : "xl/" + t;
+
+function parseCells(doc, sst) {
+  const m = new Map();
+  for (const c of doc.getElementsByTagNameNS(NSM, "c")) {
+    const ref = c.getAttribute("r"), t = c.getAttribute("t");
+    let v = null, isEl = null;
+    for (const ch of c.children) { if (ch.localName === "v") v = ch.textContent; else if (ch.localName === "is") isEl = ch; }
+    let val = null;
+    if (t === "s") val = v != null ? (sst[+v] ?? "") : null;
+    else if (t === "inlineStr") val = isEl ? textOf(isEl) : null;
+    else if (t === "str") val = v;
+    else if (t === "b") val = v === "1";
+    else if (t === "e") val = "#ERR";
+    else val = v != null && v !== "" ? Number(v) : null;
+    if (val !== null && val !== "") m.set(ref, val);
+  }
+  return m;
+}
+async function loadBook(buf) {
+  const z = await unzip(buf);
+  const wb = xmlDoc(await z.text("xl/workbook.xml")), rels = xmlDoc(await z.text("xl/_rels/workbook.xml.rels"));
+  const target = {}; tagsNS(rels, "*", "Relationship").forEach(r => target[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const sst = []; const sx = await z.text("xl/sharedStrings.xml");
+  if (sx) tagsNS(xmlDoc(sx), "*", "si").forEach(si => sst.push(textOf(si)));
+  const names = [], cells = {};
+  for (const s of tagsNS(wb, NSM, "sheet")) {
+    const name = s.getAttribute("name"); names.push(name);
+    if (SKIP_READ.has(name)) continue;
+    const t = target[s.getAttributeNS(NSR, "id")]; if (!t) continue;
+    cells[name] = parseCells(xmlDoc(await z.text(sheetPath(t))), sst);
+  }
+  return { names, cells, has: sh => !!cells[sh], get(sh, ref) { const c = cells[sh]; if (!c) return null; const v = c.get(ref); return v === undefined ? null : v; } };
+}
+
+// ======================= GHI XLSX (sửa đúng ô, giữ nguyên mọi thứ khác) =======================
+function xmlText(d) { const s = new XMLSerializer().serializeToString(d).replace(/^<\?xml[^>]*\?>\s*/, ""); return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + s; }
+function clearCell(c) { while (c.firstChild) c.removeChild(c.firstChild); c.removeAttribute("t"); }
+function setCell(doc, ref, v) {
+  const sd = doc.getElementsByTagNameNS(NSM, "sheetData")[0];
+  const rn = +ref.replace(/^[A-Z]+/, ""), cn = colIdx(ref);
+  let row = null, before = null;
+  for (const r of sd.children) { const k = +r.getAttribute("r"); if (k === rn) { row = r; break; } if (k > rn) { before = r; break; } }
+  const empty = v === null || v === undefined || v === "";
+  if (!row) { if (empty) return; row = doc.createElementNS(NSM, "row"); row.setAttribute("r", rn); sd.insertBefore(row, before); }
+  row.removeAttribute("spans");
+  let c = null; before = null;
+  for (const x of row.children) { const k = colIdx(x.getAttribute("r") || ""); if (k === cn) { c = x; break; } if (k > cn) { before = x; break; } }
+  if (!c) { if (empty) return; c = doc.createElementNS(NSM, "c"); c.setAttribute("r", ref); row.insertBefore(c, before); }
+  clearCell(c);
+  if (empty) return;
+  if (typeof v === "number") { const e = doc.createElementNS(NSM, "v"); e.textContent = String(v); c.appendChild(e); }
+  else { c.setAttribute("t", "inlineStr"); const is = doc.createElementNS(NSM, "is"), te = doc.createElementNS(NSM, "t"); te.setAttributeNS(XNS, "xml:space", "preserve"); te.textContent = String(v); is.appendChild(te); c.appendChild(is); }
+}
+const qName = s => "'" + s.replace(/'/g, "''") + "'";
+async function applyOps(buf, ops) {
+  const z = await unzip(buf), docs = {}, extra = {}, removed = new Set();
+  const doc = async p => docs[p] || (docs[p] = xmlDoc(await z.text(p)));
+  const wb = await doc("xl/workbook.xml"), rels = await doc("xl/_rels/workbook.xml.rels");
+  const relById = id => tagsNS(rels, "*", "Relationship").find(r => r.getAttribute("Id") === id);
+  const pathOf = name => { const s = tagsNS(wb, NSM, "sheet").find(x => x.getAttribute("name") === name); if (!s) return null; const r = relById(s.getAttributeNS(NSR, "id")); return r ? sheetPath(r.getAttribute("Target")) : null; };
+  for (const op of ops) {
+    if (op.type === "set") { const p = pathOf(op.s); if (p) setCell(await doc(p), op.r, op.v); }
+    else if (op.type === "addDept") await addDeptSheet(z, doc, wb, rels, relById, op.name, extra);
+  }
+  // Excel tự tính lại toàn bộ khi mở
+  let cp = wb.getElementsByTagNameNS(NSM, "calcPr")[0];
+  if (!cp) {
+    cp = wb.createElementNS(NSM, "calcPr");
+    const after = ["oleSize", "customWorkbookViews", "pivotCaches", "smartTagPr", "smartTagTypes", "webPublishing", "fileRecoveryPr", "webPublishObjects", "extLst"];
+    wb.documentElement.insertBefore(cp, Array.from(wb.documentElement.children).find(e => after.includes(e.localName)) || null);
+  }
+  cp.setAttribute("fullCalcOnLoad", "1");
+  if (z.has("xl/calcChain.xml")) {     // Excel tự dựng lại
+    removed.add("xl/calcChain.xml");
+    tagsNS(rels, "*", "Relationship").filter(r => /calcChain\.xml$/.test(r.getAttribute("Target"))).forEach(r => r.remove());
+    const ct = await doc("[Content_Types].xml");
+    tagsNS(ct, "*", "Override").filter(o => /calcChain\.xml$/.test(o.getAttribute("PartName"))).forEach(o => o.remove());
+  }
+  const out = [];
+  for (const ent of z.list) { if (removed.has(ent.name)) continue; out.push(docs[ent.name] ? { name: ent.name, text: xmlText(docs[ent.name]) } : { name: ent.name, raw: ent }); }
+  for (const [name, d] of Object.entries(extra)) out.push({ name, text: xmlText(d) });
+  return zipBuild(out);
+}
+async function addDeptSheet(z, doc, wb, rels, relById, name, extra) {
+  const ct = await doc("[Content_Types].xml");
+  const sheetEls = tagsNS(wb, NSM, "sheet");
+  if (sheetEls.some(s => s.getAttribute("name").toLowerCase() === name.toLowerCase())) throw new Error(`File đã có sheet tên “${name}”.`);
+  const idx = sheetEls.findIndex(s => s.getAttribute("name") === SH.MAU);
+  if (idx < 0) throw new Error("Không thấy sheet “Mẫu phòng” trong file – hãy thêm phòng bằng Excel.");
+  const mau = sheetEls[idx], mrel = relById(mau.getAttributeNS(NSR, "id")), mTarget = mrel.getAttribute("Target"), mPath = sheetPath(mTarget);
+  const nd = xmlDoc(xmlText(await doc(mPath)));
+  const relPath = mPath.replace(/([^/]+)$/, "_rels/$1.rels");
+  if (z.has(relPath)) {
+    const types = tagsNS(await doc(relPath), "*", "Relationship").map(r => r.getAttribute("Type"));
+    if (types.some(t => !/printerSettings/.test(t))) throw new Error("Sheet Mẫu phòng có đối tượng đặc biệt – hãy thêm phòng bằng Excel.");
+    for (const el of nd.getElementsByTagName("*")) if (el.hasAttributeNS(NSR, "id")) el.removeAttributeNS(NSR, "id");
+  }
+  for (const c of tagsNS(nd, NSM, "c")) {
+    const ref = c.getAttribute("r") || "", rn = +ref.replace(/^[A-Z]+/, ""), cn = colIdx(ref);
+    if (((rn >= DP0 && cn >= 6 && cn <= 18) || ref === "I4" || ref === "I5") && !Array.from(c.children).some(e => e.localName === "f")) clearCell(c);
+  }
+  setCell(nd, "C3", name);
+  for (const sv of tagsNS(nd, NSM, "sheetView")) sv.removeAttribute("tabSelected");
+  let n = 1; while (z.has(`xl/worksheets/sheet${n}.xml`) || extra[`xl/worksheets/sheet${n}.xml`]) n++;
+  const newPath = `xl/worksheets/sheet${n}.xml`; extra[newPath] = nd;
+  const ids = new Set(tagsNS(rels, "*", "Relationship").map(r => r.getAttribute("Id"))); let rn = 1; while (ids.has("rId" + rn)) rn++;
+  const nr = rels.createElementNS(NSP, "Relationship");
+  nr.setAttribute("Id", "rId" + rn); nr.setAttribute("Type", mrel.getAttribute("Type")); nr.setAttribute("Target", mTarget.replace(/[^/]+$/, `sheet${n}.xml`));
+  rels.documentElement.appendChild(nr);
+  const ns = wb.createElementNS(NSM, "sheet");
+  ns.setAttribute("name", name); ns.setAttribute("sheetId", Math.max(...sheetEls.map(s => +s.getAttribute("sheetId"))) + 1); ns.setAttributeNS(NSR, "r:id", "rId" + rn);
+  mau.parentNode.insertBefore(ns, mau);
+  for (const dn of tagsNS(wb, NSM, "definedName")) {
+    const ls = dn.getAttribute("localSheetId"); if (ls === null) continue; const v = +ls;
+    if (v === idx) { const cl = dn.cloneNode(true); cl.textContent = dn.textContent.split(qName(SH.MAU) + "!").join(qName(name) + "!"); dn.setAttribute("localSheetId", v + 1); dn.parentNode.insertBefore(cl, dn); }
+    else if (v > idx) dn.setAttribute("localSheetId", v + 1);
+  }
+  for (const bv of tagsNS(wb, NSM, "workbookView")) for (const a of ["activeTab", "firstSheet"]) { const v = bv.getAttribute(a); if (v !== null && +v >= idx) bv.setAttribute(a, +v + 1); }
+  const ov = ct.createElementNS(NSCT, "Override");
+  ov.setAttribute("PartName", "/" + newPath); ov.setAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml");
+  ct.documentElement.appendChild(ov);
+  if (z.has("docProps/app.xml")) try {
+    const app = await doc("docProps/app.xml");
+    const t = tagsNS(app, "*", "lpstr").find(e => e.textContent === SH.MAU && e.parentNode.parentNode.localName === "TitlesOfParts");
+    if (t) {
+      const vec = t.parentNode, ne = app.createElementNS(t.namespaceURI, t.tagName); ne.textContent = name; vec.insertBefore(ne, t);
+      vec.setAttribute("size", +vec.getAttribute("size") + 1);
+      const vars = tagsNS(app, "*", "variant").filter(v => v.parentNode.parentNode.localName === "HeadingPairs");
+      for (let i = 0; i < vars.length - 1; i++) { const l = tagsNS(vars[i], "*", "lpstr")[0]; if (l && /worksheet|trang tính/i.test(l.textContent)) { const i4 = tagsNS(vars[i + 1], "*", "i4")[0]; if (i4) i4.textContent = +i4.textContent + 1; break; } }
+    }
+  } catch (e) { /* app.xml chỉ là thông tin phụ */ }
+}
+
+// ======================= TRẠNG THÁI =======================
+let book = null, bookMod = 0, bookName = "", dir = null, fileH = null, busy = false, M = null, memo = new Map(), testBuf = null;
+const edits = new Map();          // "sheet!ref" -> {s, r, ov, nv, auto}
+const structOps = [];
+const UI = { tab: "home", dept: localStorage.getItem("vpp_dept") || "", hr: false, vm: 0, poNcc: "", pgSel: null, grp: "", q: "", only: false, catQ: "", catExtra: 0, yearOnly: true, monthOnly: true, conflicts: [] };
+const V = (s, r) => { const e = edits.get(s + "!" + r); return e ? e.nv : book.get(s, r); };
+const T = v => v == null ? "" : String(v).trim();
+const N = v => (typeof v === "number" && isFinite(v)) ? v : 0;
+const money = v => Math.round(v).toLocaleString("vi-VN");
+const same = (a, b) => { const x = a === "" ? null : a, y = b === "" ? null : b; if (typeof x === "number" && typeof y === "number") return Math.abs(x - y) < 1e-9; return x === y; };
+const MCOL = m => colName(5 + m);                       // F..Q = T1..T12
+const kyText = m => `Tháng ${String(m).padStart(2, "0")}/${M.year}`;
+function fmtDate(v) {
+  if (typeof v === "number") { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`; }
+  return T(v);
+}
+const todaySerial = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 86400000); };
+function say(kind, text) { const m = $("msg"); m.className = "msg " + (kind || ""); m.textContent = text || ""; }
+
+// ======================= TÍNH TOÁN (giống công thức Excel) =======================
+function rebuild() {
+  memo = new Map();
+  if (book.refreshNames) book.refreshNames();
+  const m = {};
+  m.year = V(SH.CD, "B3") ?? "";
+  m.auto = true;     // tháng tự động, khoá theo ngày (giống open_state() trên máy chủ)
+  if (m.auto) {
+    const y = Math.round(N(V(SH.CD, "B3"))), now = new Date(), ty = now.getFullYear();
+    const man = Math.round(N(V(SH.CD, "I4")));
+    m.lockDay = Math.min(28, Math.max(1, Math.round(N(V(SH.CD, "I3"))) || 25));
+    m.manual = man >= 1 && man <= 12 ? man : 0;
+    m.open = m.manual || (ty < y ? 1 : ty > y ? 12 : now.getMonth() + 1);
+    m.locked = !m.manual && new Date(ty, now.getMonth(), now.getDate()) > new Date(y, m.open - 1, m.lockDay);
+    m.deadline = m.manual ? "HR mở tay – không khoá" : `${String(m.lockDay).padStart(2, "0")}/${String(m.open).padStart(2, "0")}/${y}`;
+  } else {
+    m.open = Math.min(12, Math.max(1, Math.round(N(V(SH.CD, "D3"))) || 1)); m.deadline = fmtDate(V(SH.CD, "F3")); m.locked = false; m.manual = 0; m.lockDay = 25;
+  }
+  m.addrs = []; for (let i = 0; i < MAXA; i++) { const r = ADDR0 + i; m.addrs.push({ r, name: T(V(SH.CD, "B" + r)), full: T(V(SH.CD, "C" + r)), recv: T(V(SH.CD, "D" + r)), phone: T(V(SH.CD, "E" + r)), note: T(V(SH.CD, "F" + r)) }); }
+  m.nccs = []; for (let i = 0; i < MAXN; i++) { const r = NCC0 + i; m.nccs.push({ r, name: T(V(SH.CD, "B" + r)), group: T(V(SH.CD, "C" + r)), contact: T(V(SH.CD, "D" + r)), phone: T(V(SH.CD, "E" + r)), email: T(V(SH.CD, "F" + r)) }); }
+  m.depts = []; for (let k = 0; k < MAXD; k++) { const r = DEPT0 + k; m.depts.push({ k, r, name: T(V(SH.CD, "B" + r)), addr: T(V(SH.CD, "C" + r)), contact: T(V(SH.CD, "D" + r)), note: T(V(SH.CD, "E" + r)), approved: T(V(SH.TC, "I" + (12 + k))) === "Đã duyệt" }); }
+  m.items = []; for (let i = 0; i < N_ITEM; i++) { const r = DM0 + i; const pr = V(SH.DM, "F" + r); m.items.push({ i, r, code: T(V(SH.DM, "B" + r)), group: T(V(SH.DM, "C" + r)), name: T(V(SH.DM, "D" + r)), unit: T(V(SH.DM, "E" + r)), priceRaw: pr, price: N(pr), ncc: T(V(SH.DM, "G" + r)), status: T(V(SH.DM, "H" + r)), note: T(V(SH.DM, "I" + r)) }); }
+  const ib = book.names.indexOf(SH.B), ie = book.names.indexOf(SH.E);
+  m.between = ib >= 0 && ie > ib ? book.names.slice(ib + 1, ie) : [];
+  m.Q = {}; m.bad = {};
+  for (const s of m.between) {
+    if (!book.has(s)) continue;
+    const q = new Float64Array(N_ITEM * 12); let bad = 0;
+    for (let i = 0; i < N_ITEM; i++) for (let mo = 1; mo <= 12; mo++) {
+      const v = V(s, MCOL(mo) + (DP0 + i)); if (v === null || v === "") continue;
+      if (typeof v === "number") { q[i * 12 + mo - 1] = v; if (v < 0) bad++; } else bad++;
+    }
+    m.Q[s] = q; m.bad[s] = bad;
+  }
+  m.nccNames = m.nccs.map(x => x.name).filter(Boolean);
+  m.addrNames = m.addrs.map(x => x.name).filter(Boolean);
+  M = m;
+}
+const hasSheet = name => !!(M.Q[name]);
+function monthCalc(mo) {
+  if (memo.has(mo)) return memo.get(mo);
+  const deps = M.depts.filter(d => d.name);
+  const rows = []; let unassigned = 0;
+  for (const it of M.items) {
+    if (!it.code) continue;
+    const perDept = deps.map(d => M.Q[d.name] ? M.Q[d.name][it.i * 12 + mo - 1] : 0);
+    const H = perDept.reduce((a, b) => a + b, 0);
+    const perAddr = M.addrs.map(a => a.name ? deps.reduce((s, d, j) => s + (d.addr === a.name ? perDept[j] : 0), 0) : 0);
+    unassigned += H - perAddr.reduce((a, b) => a + b, 0);
+    rows.push({ it, perDept, H, perAddr, amount: H * it.price });
+  }
+  const r = { deps, rows, unassigned };
+  memo.set(mo, r); return r;
+}
+function yearCalc() {
+  if (memo.has("y")) return memo.get("y");
+  const all = new Float64Array(N_ITEM * 12);
+  for (const s of M.between) if (M.Q[s]) { const q = M.Q[s]; for (let j = 0; j < q.length; j++) all[j] += q[j]; }
+  const items = M.items.filter(it => it.code).map(it => { const mq = []; for (let mo = 0; mo < 12; mo++) mq.push(all[it.i * 12 + mo]); const y = mq.reduce((a, b) => a + b, 0); return { it, mq, y, amount: y * it.price }; });
+  const ncc = M.nccs.map(n => { const mm = Array(12).fill(0); if (n.name) for (const x of items) if (x.it.ncc === n.name) for (let mo = 0; mo < 12; mo++) mm[mo] += x.mq[mo] * x.it.price; return { n, mm }; });
+  const dept = M.depts.map(d => {
+    if (!d.name) return { d, mm: null };
+    const q = M.Q[d.name];
+    const mm = q ? Array.from({ length: 12 }, (_, mo) => { let s = 0; for (let i = 0; i < N_ITEM; i++) s += q[i * 12 + mo]; return s; }) : null;
+    const chot = Array.from({ length: 12 }, (_, mo) => V(SH.TN, colName(CHOT0 + mo) + (B2_0 + d.k)));
+    let lech = 0; chot.forEach((c, mo) => { if (c !== null && c !== "") { const cur = mm ? mm[mo] : "–"; if (!same(c, cur)) lech++; } });
+    return { d, mm, chot, lech };
+  });
+  const sumDecl = Array(12).fill(0), sumAll = Array(12).fill(0);
+  for (const x of dept) if (x.mm) x.mm.forEach((v, mo) => sumDecl[mo] += v);
+  for (const x of items) x.mq.forEach((v, mo) => sumAll[mo] += v);
+  const r = { items, ncc, dept, sumDecl, sumAll, diff: sumAll.map((v, mo) => v - sumDecl[mo]) };
+  memo.set("y", r); return r;
+}
+function deptStatus(d) {
+  if (!hasSheet(d.name)) return { n: null, st: "⚠ Chưa có sheet", cls: "t-w" };
+  const q = M.Q[d.name]; let n = 0; for (let i = 0; i < N_ITEM; i++) if (q[i * 12 + M.open - 1] > 0) n++;
+  if (M.bad[d.name] > 0) return { n, st: "⚠ Có ô nhập sai", cls: "t-w" };
+  return n > 0 ? { n, st: "✔ Đã điền", cls: "t-ok" } : { n, st: "✖ Chưa điền", cls: "t-no" };
+}
+function warnings() {
+  const w = [], mc = monthCalc(M.open), y = yearCalc();
+  if (mc.unassigned > 0) w.push(`Có ${mc.unassigned} số lượng của phòng chưa khai báo địa chỉ giao (xem Cài đặt, mục 3).`);
+  if (y.dept.some(x => x.lech > 0)) w.push("Có số tháng đã chốt bị sửa (xem Tổng năm, cột Lệch).");
+  if (y.diff.some(v => v !== 0)) w.push("Có sheet phòng chưa khai báo hoặc sai tên (xem Tổng năm, dòng Chênh lệch).");
+  const noAddr = M.depts.filter(d => d.name && !d.addr).map(d => d.name); if (noAddr.length) w.push("Phòng chưa có địa chỉ giao: " + noAddr.join(", "));
+  const orphan = mc.rows.filter(r => r.H > 0 && !M.nccNames.includes(r.it.ncc)).length; if (orphan) w.push(`${orphan} món có số lượng nhưng cột NCC ở Danh mục trống hoặc sai tên – sẽ không lên phiếu.`);
+  if (UI.conflicts.length) w.push("OneDrive vừa tạo bản trùng: " + UI.conflicts.join(", ") + ". Có thể 2 người lưu cùng lúc – mở bản đó, nhập lại số còn thiếu vào trang này rồi xoá bản trùng.");
+  return w;
+}
+
+// ======================= GIAO DIỆN =======================
+const TABS = [["home", "Trang chủ"], ["order", "Phiếu đặt của phòng"], ["month", "Tổng tháng", 1], ["po", "Phiếu NCC", 1], ["pg", "Phiếu giao & Xuất phiếu", 1],
+  ["year", "Tổng năm", 1], ["cat", "Danh mục", 1], ["set", "Cài đặt", 1], ["acc", "Tài khoản", 1], ["guide", "Hướng dẫn"], ["ver", "Phiên bản", 1]];
+function renderTabs() {
+  $("tabs").innerHTML = TABS.filter(t => !t[2] || UI.hr).map(([id, t]) => `<button data-tab="${id}" class="${UI.tab === id ? "on" : ""}">${t}</button>`).join("");
+}
+function render() {
+  if (!TABS.some(t => t[0] === UI.tab && (!t[2] || UI.hr))) UI.tab = "home";
+  renderTabs();
+  $("login").textContent = me ? `${me.email}${UI.hr ? " (HR)" : ""} · Đăng xuất` : "Đăng xuất";
+  $("login").classList.toggle("hide", !me); $("pw").classList.toggle("hide", !me);
+  const pc = [...edits.values()].filter(e => !e.auto).length + structOps.length;
+  const pe = $("pend");
+  if (busy) { pe.textContent = "Đang lưu…"; pe.className = "pend"; }
+  else if (pc) { pe.textContent = saveFail ? "⚠ Chưa lưu được – đang thử lại" : "Sắp tự lưu…"; pe.className = "pend"; }
+  else if (lastSaved) { pe.textContent = "✔ Đã tự lưu lúc " + lastSaved; pe.className = "pend ok"; }
+  else pe.className = "pend hide";
+  if (pc && !busy) scheduleSave();
+  if (!sb) { $("view").innerHTML = `<div class="card first"><h2>Chưa cấu hình</h2><p class="sub">${esc(setupErr || "Thiếu file config.js (địa chỉ và khoá Supabase).")}</p></div>`; $("hInfo").textContent = ""; return; }
+  if (!me) { $("view").innerHTML = loginCard(); $("hInfo").textContent = ""; return; }
+  if (!book) { $("view").innerHTML = `<div class="card first"><h2>Đang tải dữ liệu…</h2></div>`; return; }
+  $("hInfo").innerHTML = `Đang mở đặt: <b>${kyText(M.open)}</b> · Hạn nộp: <b style="color:var(--err)">${esc(M.deadline || "–")}</b>${M.locked ? ` · <b style="color:var(--err)">🔒 Đã khoá</b>` : ""} · Cập nhật ${new Date(bookMod).toLocaleTimeString("vi-VN")}`;
+  const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+  const sel = fk && document.activeElement.selectionStart != null ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  const sy = window.scrollY;
+  $("view").innerHTML = ({ home: vHome, order: vOrder, month: vMonth, po: vPO, pg: vPG, year: vYear, cat: vCat, set: vSet, acc: vAcc, guide: vGuide, ver: vVer })[UI.tab]();
+  window.scrollTo(0, sy);
+  if (fk) { const el = document.querySelector(`[data-key="${CSS.escape(fk)}"]`); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
+}
+// ô nhập gắn với 1 ô Excel: data-s (sheet) data-r (ô) data-k (kiểu)
+function inp(s, r, kind, opts = {}) {
+  const v = V(s, r), chg = edits.has(s + "!" + r) && !edits.get(s + "!" + r).auto ? " chg" : "";
+  const dis = opts.disabled ? " disabled" : "", key = ` data-key="${esc(s + "!" + r)}"`;
+  const base = ` data-s="${esc(s)}" data-r="${r}" data-k="${kind}"${key}${dis}`;
+  if (kind === "sel") return `<select class="t${chg}"${base}><option value=""></option>${opts.list.map(o => `<option${o === T(v) ? " selected" : ""}>${esc(o)}</option>`).join("")}${T(v) && !opts.list.includes(T(v)) ? `<option selected>${esc(T(v))}</option>` : ""}</select>`;
+  if (kind === "chk") return `<input type="checkbox"${base} data-on="${esc(opts.on)}"${T(v) === opts.on ? " checked" : ""}>`;
+  const bad = kind === "int" && v !== null && v !== "" && !(typeof v === "number" && v >= 0 && Number.isInteger(v)) ? " bad" : "";
+  const shown = kind === "date" ? fmtDate(v) : (v ?? "");
+  return `<input type="text" class="${kind === "int" ? "q" : "t"}${bad}${chg}"${base} value="${esc(shown)}"${opts.ph ? ` placeholder="${esc(opts.ph)}"` : ""}${opts.w ? ` style="width:${opts.w}"` : ""}>`;
+}
+const deptOptions = sel => (UI.hr ? `<option value="">– Chọn phòng –</option>` : "") + M.depts.filter(d => d.name && (UI.hr || d.name === UI.dept)).map(d => `<option${d.name === sel ? " selected" : ""}>${esc(d.name)}</option>`).join("");
+
+function vHome() {
+  let h = `<div class="card"><div class="row">
+    <div><div class="lbl">Đang mở đặt</div><div class="val" style="font-size:20px;color:var(--blue)">${kyText(M.open)}</div></div>
+    <div style="margin-left:30px"><div class="lbl">Hạn nộp</div><div class="val" style="font-size:20px;color:var(--err)">${esc(M.deadline || "–")}</div></div>
+    <div style="margin-left:30px"><div class="lbl">Trạng thái</div><div class="val" style="font-size:16px">${M.locked ? "<span class='tag t-no'>🔒 Đã khoá – cần sửa thì báo HR</span>" : "<span class='tag t-ok'>✏ Đang mở nhập</span>"}</div></div>
+    <div class="grow"></div>
+    <div><div class="lbl">Bạn đặt cho phòng / bộ phận</div><select class="t" data-ui="dept" style="font-size:15px;padding:7px 10px;min-width:260px">${deptOptions(UI.dept)}</select></div>
+    <button class="primary big" data-act="goOrder" ${UI.dept ? "" : "disabled"}>ĐI TỚI PHIẾU ➜</button></div></div>`;
+  if (UI.hr) { const w = warnings(); if (w.length) h += `<div class="card">${w.map(x => `<div class="warnbox">⚠ ${esc(x)}</div>`).join("")}</div>`; }
+  const ds = M.depts.filter(d => d.name).map(d => ({ d, s: deptStatus(d) }));
+  h += `<div class="card"><div class="row"><h3 style="margin:0">Tình trạng các phòng – ${kyText(M.open)}</h3><div class="grow"></div>
+    <span class="muted">Đã điền: <b>${ds.filter(x => x.s.st.startsWith("✔")).length} / ${ds.length}</b> phòng · Đã duyệt: <b>${ds.filter(x => x.d.approved).length}</b></span></div>
+    <div class="wrap" style="margin-top:8px"><table><tr><th class="l">Phòng ban</th><th class="l">Địa chỉ giao</th><th class="l">Người liên hệ</th><th>Số món đã đặt</th><th>Trạng thái</th><th class="l">Người điền</th><th>Đi tới</th><th>Trưởng phòng duyệt${UI.hr ? " (HR đánh dấu)" : ""}</th></tr>`;
+  for (const { d, s } of ds) {
+    h += `<tr><td class="l"><b>${esc(d.name)}</b></td><td class="l">${esc(d.addr) || "<span style='color:var(--err)'>chưa có</span>"}</td><td class="l">${esc(d.contact)}</td><td>${s.n ?? "–"}</td>
+      <td><span class="tag ${s.cls}">${s.st}</span></td><td class="l">${esc(T(hasSheet(d.name) ? V(d.name, "I4") : ""))}</td>
+      <td><button class="ghost" data-act="goDept" data-d="${esc(d.name)}">➜</button></td>
+      <td>${inp(SH.TC, "I" + (12 + d.k), "chk", { on: "Đã duyệt", disabled: !UI.hr })} ${d.approved ? "<span class='tag t-ok'>Đã duyệt</span>" : ""}</td></tr>`;
+  }
+  h += `</table></div></div>`;
+  const g = []; for (let r = 3; r <= 40; r++) { const t = T(book.get(SH.TC, "K" + r)); if (t) g.push(t); }
+  h += `<div class="card guide"><h3 style="margin-top:0">Hướng dẫn nhanh</h3>
+    <p><b>Đại diện phòng:</b> chọn tên phòng ở ô trên, bấm <b>ĐI TỚI PHIẾU</b>, ghi tên Người điền, nhập số lượng vào cột tháng đang mở (màu vàng), trang <b>tự lưu</b> (góc trên báo “Đã tự lưu”). Không đặt thì để trống. Tháng đang mở tự theo tháng hiện tại và tự khoá sau ngày ${M.lockDay}. Cần bản Excel để gửi duyệt: bấm <b>Tải phiếu của phòng</b> trong phiếu đặt.</p>
+    <p>Mỗi lần lưu, trang chỉ ghi các ô bạn sửa, nên nhiều phòng dùng cùng lúc không ghi đè nhau. Số của phòng khác tự cập nhật khoảng 10 giây một lần.</p>
+    ${UI.hr ? g.slice(7).map(t => `<p>${esc(t)}</p>`).join("") : ""}</div>`;
+  return h;
+}
+
+function vOrder() {
+  let h = `<div class="card"><div class="row"><h2 style="margin:0">Phiếu đặt văn phòng phẩm</h2><div class="grow"></div>
+    <span class="lbl">Phòng ban</span><select class="t" data-ui="dept" style="font-size:15px;padding:6px 10px;min-width:260px;width:auto">${deptOptions(UI.dept)}</select></div></div>`;
+  const d = M.depts.find(x => x.name && x.name === UI.dept);
+  if (!d) return h + `<div class="card"><p class="sub" style="margin:0">Chọn phòng ban của bạn ở ô trên.</p></div>`;
+  if (!hasSheet(d.name)) return h + `<div class="card"><div class="warnbox">⚠ Phòng “${esc(d.name)}” chưa có sheet trong file. Báo HR tạo (Cài đặt → mục 3 → nút Tạo sheet).</div></div>`;
+  const s = d.name, st = deptStatus(d), canAny = UI.hr, ro = M.locked && !UI.hr;
+  h += `<div class="card"><div class="kv">
+    <div><div class="lbl">Địa chỉ giao</div><div class="val">${d.addr ? esc(d.addr) : "<span style='color:var(--err)'>⚠ HR chưa khai báo địa chỉ</span>"}</div></div>
+    <div><div class="lbl">Tháng đang mở</div><div class="val" style="color:#B45309">${kyText(M.open)} · hạn ${esc(M.deadline)}</div></div>
+    <div><div class="lbl">Người điền</div>${inp(s, "I4", "text", { ph: "Gõ họ tên người điền", disabled: ro })}</div>
+    <div><div class="lbl">Ngày cập nhật</div><div class="val">${esc(fmtDate(V(s, "I5"))) || "–"}</div></div>
+    <div><div class="lbl">Số món đã đặt</div><div class="val">${st.n} <span class="tag ${st.cls}">${st.st}</span></div></div></div>
+    ${ro ? `<div class="warnbox" style="margin-top:10px;background:#FDECEA;color:var(--err)">🔒 Đã qua ngày khoá (${M.lockDay}/${String(M.open).padStart(2, "0")}) – không nhập được nữa. Cần sửa thì báo HR.</div>` : ""}
+    ${d.approved ? `<div class="warnbox" style="margin-top:10px">Phiếu tháng này đã được duyệt. Muốn sửa phải gửi duyệt lại.</div>` : ""}
+    <div class="row" style="margin-top:10px"><button class="ghost" data-act="dlDept">⬇ Tải phiếu của phòng (Excel)</button><span class="muted">File tải về đã khoá, chỉ để xem, in, gửi duyệt.</span></div></div>`;
+  const groups = [...new Set(M.items.filter(it => it.code).map(it => it.group))];
+  h += `<div class="card"><div class="filters">
+    <select data-ui="grp"><option value="">Tất cả nhóm</option>${groups.map(g => `<option${g === UI.grp ? " selected" : ""}>${esc(g)}</option>`).join("")}</select>
+    <input type="text" data-ui="q" data-key="ui-q" placeholder="Tìm tên món / mã món…" value="${esc(UI.q)}">
+    <label><input type="checkbox" data-ui="only"${UI.only ? " checked" : ""}> Chỉ món đã đặt tháng này</label>
+    <span class="muted">Chỉ nhập vào cột <b style="color:#B45309">T${M.open}</b> (màu vàng), số nguyên từ 0 đến 9999. ${canAny ? "Chế độ HR: sửa được mọi tháng." : (M.locked ? "Đã khoá." : `Nhập được đến hết ${esc(M.deadline)}.`) + " Tháng cũ không sửa được – cần sửa thì báo HR."}</span></div>
+    <div class="wrap"><table><tr><th>STT</th><th>Mã món</th><th class="l">Nhóm</th><th class="l">Tên món</th><th>ĐVT</th>${Array.from({ length: 12 }, (_, i) => `<th class="${i + 1 === M.open ? "cur" : ""}">T${i + 1}</th>`).join("")}<th class="l">Ghi chú</th></tr>`;
+  const q = UI.q.trim().toLowerCase(); let k = 0;
+  for (const it of M.items) {
+    if (!it.code && !it.name) continue;
+    const r = DP0 + it.i, cur = M.Q[s][it.i * 12 + M.open - 1];
+    if (UI.grp && it.group !== UI.grp) continue;
+    if (q && !(it.name + " " + it.code).toLowerCase().includes(q)) continue;
+    if (UI.only && !(cur > 0)) continue;
+    const stop = it.status === "Ngưng";
+    k++;
+    h += `<tr class="${cur > 0 ? "on" : ""}${stop ? " stop" : ""}"><td>${it.i + 1}</td><td>${esc(it.code)}</td><td class="l">${esc(it.group)}</td><td class="l">${esc(it.name)}${stop ? " (ngưng – không đặt)" : ""}</td><td>${esc(it.unit)}</td>`;
+    for (let mo = 1; mo <= 12; mo++) {
+      const ref = MCOL(mo) + r, v = V(s, ref);
+      if (mo === M.open || canAny) h += `<td class="${mo === M.open ? "cur" : ""}">${inp(s, ref, "int", { disabled: ro || (stop && !(N(v) > 0) && !canAny) })}</td>`;
+      else h += `<td>${v === null ? "" : esc(v)}</td>`;
+    }
+    h += `<td class="l">${inp(s, "R" + r, "text", { disabled: ro })}</td></tr>`;
+  }
+  if (!k) h += `<tr><td colspan="18" class="muted">Không có món nào.</td></tr>`;
+  return h + `</table></div></div>`;
+}
+
+function monthSelect() { return `<select data-ui="vm">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === (UI.vm || M.open) ? " selected" : ""}>${kyText(i + 1)}${i + 1 === M.open ? " (đang mở)" : ""}</option>`).join("")}</select>`; }
+function vMonth() {
+  const mo = UI.vm || M.open, mc = monthCalc(mo), A = M.addrs.filter(a => a.name);
+  const rows = mc.rows.filter(r => !UI.monthOnly || r.H > 0);
+  const tot = mc.rows.reduce((s, r) => s + r.amount, 0);
+  let h = `<div class="card"><div class="row"><h2 style="margin:0">Tổng hợp theo tháng</h2><div class="grow"></div>${monthSelect()}
+    <label class="muted"><input type="checkbox" data-ui="monthOnly"${UI.monthOnly ? " checked" : ""}> Chỉ món có đặt</label><button class="ghost noprint" data-act="print">In</button></div>
+    <p class="sub" style="margin:6px 0 0">Tự tính. Cột theo địa chỉ giao, rồi theo từng phòng (dùng để phát hàng). Tổng tiền: <b>${money(tot)}đ</b>${mc.unassigned > 0 ? ` · <span style="color:var(--err);font-weight:700">Số lượng chưa gán địa chỉ: ${mc.unassigned}</span>` : ""}</p></div>
+    <div class="wrap"><table><tr><th>STT</th><th>Mã món</th><th class="l">Nhóm</th><th class="l">Tên món</th><th>ĐVT</th><th class="l">Nhà cung cấp</th><th>Đơn giá</th><th>TỔNG SL</th><th>Thành tiền</th>
+    ${A.map(a => `<th style="background:#1E6FD9">${esc(a.name)}</th>`).join("")}${mc.deps.map(d => `<th style="background:#0F52BA" title="${esc(d.addr)}">${esc(d.name)}</th>`).join("")}</tr>`;
+  rows.forEach((r, n) => {
+    h += `<tr class="${r.H > 0 ? "on" : ""}"><td>${n + 1}</td><td>${esc(r.it.code)}</td><td class="l">${esc(r.it.group)}</td><td class="l">${esc(r.it.name)}</td><td>${esc(r.it.unit)}</td><td class="l">${esc(r.it.ncc)}</td>
+      <td class="r">${r.it.price ? money(r.it.price) : ""}</td><td><b>${r.H || ""}</b></td><td class="r">${r.amount ? money(r.amount) : ""}</td>
+      ${M.addrs.map((a, j) => a.name ? `<td>${r.perAddr[j] || ""}</td>` : "").join("")}${r.perDept.map(v => `<td>${v || ""}</td>`).join("")}</tr>`;
+  });
+  const sA = M.addrs.map((a, j) => mc.rows.reduce((s, r) => s + r.perAddr[j], 0)), sD = mc.deps.map((_, j) => mc.rows.reduce((s, r) => s + r.perDept[j], 0));
+  h += `<tr class="tot"><td colspan="7" class="l">Cộng</td><td>${mc.rows.reduce((s, r) => s + r.H, 0)}</td><td class="r">${money(tot)}</td>${M.addrs.map((a, j) => a.name ? `<td>${sA[j] || ""}</td>` : "").join("")}${sD.map(v => `<td>${v || ""}</td>`).join("")}</tr>`;
+  return h + `</table></div>`;
+}
+
+function vPO() {
+  const mo = UI.vm || M.open, mc = monthCalc(mo);
+  if (!M.nccNames.includes(UI.poNcc)) UI.poNcc = M.nccNames[0] || "";
+  const n = M.nccs.find(x => x.name === UI.poNcc), A = M.addrs.filter(a => a.name);
+  const rows = mc.rows.filter(r => r.it.ncc === UI.poNcc && r.H > 0);
+  const tot = rows.reduce((s, r) => s + r.amount, 0);
+  let h = `<div class="card noprint"><div class="row"><span class="lbl">Nhà cung cấp</span><select data-ui="poNcc">${M.nccNames.map(x => `<option${x === UI.poNcc ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
+    <span class="lbl">Tháng</span>${monthSelect()}<div class="grow"></div><button class="primary" data-act="print">In / Lưu PDF</button></div></div>
+    <div class="card"><h2>PHIẾU ĐẶT HÀNG NHÀ CUNG CẤP</h2>
+    <div class="kv" style="margin:8px 0 12px"><div><div class="lbl">Nhà cung cấp</div><div class="val">${esc(UI.poNcc)}</div></div><div><div class="lbl">Tháng</div><div class="val">${kyText(mo)}</div></div>
+    <div><div class="lbl">Liên hệ NCC</div><div class="val">${esc(n ? [n.contact, n.phone, n.email].filter(Boolean).join("  ") : "") || "–"}</div></div>
+    <div><div class="lbl">Số món · Tổng tiền (gồm VAT)</div><div class="val">${rows.length} món · ${money(tot)}đ</div></div></div>
+    <table><tr><th>STT</th><th>Mã món</th><th class="l">Tên món</th><th>ĐVT</th>${A.map(a => `<th>${esc(a.name)}<br><small style="font-weight:400">${esc([a.recv, a.phone].filter(Boolean).join(" "))}</small></th>`).join("")}<th>TỔNG</th><th>Đơn giá</th><th>Thành tiền</th></tr>`;
+  rows.forEach((r, k) => { h += `<tr><td>${k + 1}</td><td>${esc(r.it.code)}</td><td class="l">${esc(r.it.name)}</td><td>${esc(r.it.unit)}</td>${M.addrs.map((a, j) => a.name ? `<td>${r.perAddr[j] || ""}</td>` : "").join("")}<td><b>${r.H}</b></td><td class="r">${money(r.it.price)}</td><td class="r">${money(r.amount)}</td></tr>`; });
+  if (!rows.length) h += `<tr><td colspan="${7 + A.length}" class="muted">Không có món nào của NCC này trong ${kyText(mo)}.</td></tr>`;
+  h += `<tr class="tot"><td colspan="${5 + A.length}" class="l">Tổng tiền (gồm VAT)</td><td></td><td class="r">${money(tot)}</td></tr></table>
+    <h3>Địa chỉ giao hàng</h3>${A.map(a => `<p style="margin:2px 0">• <b>${esc(a.name)}</b>: ${esc(a.full || a.name)} – Người nhận: ${esc([a.recv, a.phone].filter(Boolean).join(" ") || "–")}${a.note ? " (" + esc(a.note) + ")" : ""}</p>`).join("")}</div>`;
+  return h;
+}
+
+// ---- dữ liệu phiếu giao (dùng chung cho xem trước và xuất file) ----
+function slipData(mo) {
+  const mc = monthCalc(mo);
+  const items = mc.rows.map(r => ({ code: r.it.code, name: r.it.name, unit: r.it.unit, ncc: r.it.ncc, price: r.it.price, q: Object.fromEntries(M.addrs.map((a, j) => [a.name, r.perAddr[j]]).filter(([a, q]) => a && q > 0)) }))
+    .filter(it => Object.keys(it.q).length);
+  const addrInfo = {}; M.addrs.forEach(a => { if (a.name) addrInfo[a.name] = a; });
+  const nccInfo = {}; M.nccs.forEach(n => { if (n.name) nccInfo[n.name] = [n.contact, n.phone].filter(Boolean).join("  "); });
+  return { month: kyText(mo), addrs: M.addrNames, addrInfo, nccList: M.nccNames, nccInfo, items: items.filter(it => M.nccNames.includes(it.ncc)), orphan: items.filter(it => !M.nccNames.includes(it.ncc)).length };
+}
+function plan(d) { const out = []; for (const ncc of d.nccList) { const addrs = d.addrs.filter(a => d.items.some(it => it.ncc === ncc && it.q[a] > 0)); if (addrs.length) out.push({ ncc, addrs }); } return out; }
+function vPG() {
+  const mo = UI.vm || M.open, d = slipData(mo), p = plan(d);
+  const nSlip = p.reduce((s, x) => s + x.addrs.length, 0), grand = d.items.reduce((s, it) => s + Object.values(it.q).reduce((a, q) => a + q, 0) * it.price, 0);
+  let h = `<div class="card noprint"><div class="row"><div><h2 style="margin:0">Phiếu giao hàng theo điểm giao</h2><p class="sub" style="margin:4px 0 0">Mỗi NCC × mỗi điểm giao có hàng = 1 phiếu. Bấm XUẤT PHIẾU: mỗi NCC 1 file Excel, mỗi điểm giao 1 sheet, trang hỏi nơi lưu (mặc định thư mục Tải xuống / Downloads).</p></div>
+    <div class="grow"></div><span class="lbl">Tháng</span>${monthSelect()}<button class="primary big" data-act="export">XUẤT PHIẾU</button></div><div id="expRes"></div></div>
+    <div class="tiles noprint"><div class="tile"><div class="lbl">Số món có hàng</div><div class="n">${d.items.length}</div></div><div class="tile"><div class="lbl">Nhà cung cấp</div><div class="n">${p.length}</div></div>
+    <div class="tile"><div class="lbl">Số phiếu</div><div class="n">${nSlip}</div></div><div class="tile"><div class="lbl">Tổng tiền (gồm VAT)</div><div class="n">${money(grand)}đ</div></div></div>
+    <div class="card noprint"><b>Bấm vào ô để xem trước phiếu</b><div class="wrap" style="margin-top:8px"><table><tr><th class="l">NCC \\ Điểm giao</th>${d.addrs.map(a => `<th>${esc(a)}</th>`).join("")}<th>Cộng NCC</th></tr>`;
+  const colT = d.addrs.map(() => 0);
+  for (const ncc of d.nccList) {
+    let rt = 0;
+    h += `<tr><td class="l">${esc(ncc)}</td>` + d.addrs.map((a, j) => {
+      const l = d.items.filter(it => it.ncc === ncc && it.q[a] > 0); if (!l.length) return `<td class="none">–</td>`;
+      const t = l.reduce((s, it) => s + it.q[a] * it.price, 0); rt += t; colT[j] += t;
+      const sel = UI.pgSel && UI.pgSel[0] === ncc && UI.pgSel[1] === a ? " sel" : "";
+      return `<td class="has${sel}" data-act="pgSel" data-n="${esc(ncc)}" data-a="${esc(a)}">${l.length} món<small>${money(t)}</small></td>`;
+    }).join("") + `<td class="r">${rt ? money(rt) : "–"}</td></tr>`;
+  }
+  h += `<tr class="tot"><td class="l">Cộng điểm giao</td>${colT.map(t => `<td class="r">${t ? money(t) : "–"}</td>`).join("")}<td class="r">${money(grand)}</td></tr></table></div>
+    ${d.orphan ? `<div class="warnbox">⚠ ${d.orphan} món có số lượng nhưng cột NCC trống hoặc sai tên – sẽ không lên phiếu (sửa ở Danh mục).</div>` : ""}</div>`;
+  if (UI.pgSel) {
+    const [ncc, a] = UI.pgSel, l = d.items.filter(it => it.ncc === ncc && it.q[a] > 0), info = d.addrInfo[a] || {};
+    if (l.length) {
+      h += `<div class="card"><div class="row"><div class="grow"><h2>PHIẾU GIAO HÀNG – ${esc(ncc)}</h2></div><button class="ghost noprint" data-act="print">In / Lưu PDF</button><button class="ghost noprint" data-act="pgClose">Đóng</button></div>
+      <div class="kv" style="margin:8px 0 12px"><div><div class="lbl">Điểm giao</div><div class="val">${esc(a)}</div></div><div><div class="lbl">Tháng</div><div class="val">${esc(d.month)}</div></div>
+      <div><div class="lbl">Địa chỉ giao</div><div class="val">${esc(info.full || a)}</div></div><div><div class="lbl">Người nhận</div><div class="val">${esc([info.recv, info.phone].filter(Boolean).join("  ") || "–")}${info.note ? " (" + esc(info.note) + ")" : ""}</div></div>
+      <div><div class="lbl">Liên hệ NCC</div><div class="val">${esc(d.nccInfo[ncc] || "–")}</div></div></div>
+      <table><tr><th>STT</th><th>Mã món</th><th class="l">Tên món</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th class="l">Ghi chú</th></tr>`;
+      l.forEach((it, k) => { const q = it.q[a]; h += `<tr><td>${k + 1}</td><td>${esc(it.code)}</td><td class="l">${esc(it.name)}</td><td>${esc(it.unit)}</td><td><b>${q}</b></td><td class="r">${it.price ? money(it.price) : "–"}</td><td class="r">${money(q * it.price)}</td><td></td></tr>`; });
+      h += `<tr class="tot"><td colspan="6" class="l">Tổng tiền (gồm VAT) – ${l.length} món</td><td class="r">${money(l.reduce((s, it) => s + it.q[a] * it.price, 0))}</td><td></td></tr></table>
+      <div class="row" style="margin-top:24px;justify-content:space-around;font-weight:700;color:var(--blue)"><div>Người giao (NCC)</div><div>Người nhận (ký, ghi họ tên)</div></div><div style="height:60px"></div></div>`;
+    } else UI.pgSel = null;
+  }
+  return h;
+}
+
+function vYear() {
+  const y = yearCalc(), mh = Array.from({ length: 12 }, (_, i) => `<th class="${i + 1 === M.open ? "cur" : ""}">T${i + 1}</th>`).join("");
+  const cell = (v, mo, f) => `<td class="${mo + 1 === M.open ? "cur " : ""}${f === money ? "r" : ""}">${v ? f(v) : ""}</td>`;
+  const num = v => String(v);
+  let h = `<div class="card"><div class="row"><h2 style="margin:0">Tổng hợp cả năm ${esc(M.year)}</h2><div class="grow"></div><button class="ghost noprint" data-act="print">In</button></div><p class="sub" style="margin:4px 0 0">Tự tính. Cột tháng đang mở tô vàng.</p></div>
+    <div class="card"><h3 style="margin-top:0">1. Tiền theo nhà cung cấp (VNĐ) – theo đơn giá hiện tại ở Danh mục</h3><div class="wrap"><table><tr><th>STT</th><th class="l">Nhà cung cấp</th>${mh}<th>Cả năm</th></tr>`;
+  const tt = Array(12).fill(0);
+  y.ncc.forEach((x, k) => { if (!x.n.name) return; x.mm.forEach((v, mo) => tt[mo] += v); h += `<tr><td>${k + 1}</td><td class="l">${esc(x.n.name)}</td>${x.mm.map((v, mo) => cell(v, mo, money)).join("")}<td class="r"><b>${money(x.mm.reduce((a, b) => a + b, 0))}</b></td></tr>`; });
+  h += `<tr class="tot"><td></td><td class="l">TỔNG CỘNG</td>${tt.map((v, mo) => cell(v, mo, money)).join("")}<td class="r">${money(tt.reduce((a, b) => a + b, 0))}</td></tr></table></div></div>`;
+  h += `<div class="card"><div class="row"><h3 style="margin:0">2. Số lượng theo phòng & số đã chốt</h3><div class="grow"></div>
+    <span class="muted">Cuối tháng bấm “Chốt” để lưu số của tháng đó. Nếu sau đó có ai sửa số cũ, cột Lệch sẽ báo.</span>
+    <select data-ui="chotM">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === M.open ? " selected" : ""}>T${i + 1}</option>`).join("")}</select><button class="primary" data-act="chot">Chốt tháng</button></div>
+    <div class="wrap" style="margin-top:8px"><table><tr><th>STT</th><th class="l">Phòng ban</th>${mh}<th>Cả năm</th>${Array.from({ length: 12 }, (_, i) => `<th style="background:#7A5A0F">Chốt T${i + 1}</th>`).join("")}<th style="background:#7A5A0F">Lệch</th></tr>`;
+  y.dept.forEach(x => {
+    if (!x.d.name) return;
+    h += `<tr><td>${x.d.k + 1}</td><td class="l">${esc(x.d.name)}</td>${x.mm ? x.mm.map((v, mo) => cell(v, mo, num)).join("") + `<td><b>${x.mm.reduce((a, b) => a + b, 0) || ""}</b></td>` : `<td colspan="13" class="muted">– chưa có sheet –</td>`}
+      ${x.chot.map((c, mo) => `<td class="yel">${inp(SH.TN, colName(CHOT0 + mo) + (B2_0 + x.d.k), "num", { w: "54px" })}</td>`).join("")}<td>${x.lech ? `<span class="tag t-no">${x.lech}</span>` : ""}</td></tr>`;
+  });
+  h += [["Tổng các phòng đã khai báo ở Cài đặt", y.sumDecl], ["Tổng nhập trong tất cả sheet phòng", y.sumAll], ["Chênh lệch (phải = 0)", y.diff]].map(([l, a], z) =>
+    `<tr class="tot"><td colspan="2" class="l">${l}</td>${a.map((v, mo) => `<td class="${mo + 1 === M.open ? "cur" : ""}" ${z === 2 && v ? "style='background:#FCA5A5'" : ""}>${z === 2 ? v : (v || "")}</td>`).join("")}<td>${z === 2 ? a.reduce((p, q) => p + q, 0) : (a.reduce((p, q) => p + q, 0) || "")}</td><td colspan="13"></td></tr>`).join("");
+  h += `</table></div></div>`;
+  const items = y.items.filter(x => !UI.yearOnly || x.y > 0);
+  h += `<div class="card"><div class="row"><h3 style="margin:0">3. Số lượng theo món</h3><div class="grow"></div><label class="muted"><input type="checkbox" data-ui="yearOnly"${UI.yearOnly ? " checked" : ""}> Chỉ món có đặt</label></div>
+    <div class="wrap" style="margin-top:8px"><table><tr><th>Mã món</th><th class="l">Tên món</th><th>ĐVT</th><th class="l">Nhà cung cấp</th><th>Đơn giá</th>${mh}<th>Cả năm</th><th>Thành tiền năm</th></tr>`;
+  items.forEach(x => { h += `<tr><td>${esc(x.it.code)}</td><td class="l">${esc(x.it.name)}</td><td>${esc(x.it.unit)}</td><td class="l">${esc(x.it.ncc)}</td><td class="r">${x.it.price ? money(x.it.price) : ""}</td>${x.mq.map((v, mo) => cell(v, mo, num)).join("")}<td><b>${x.y || ""}</b></td><td class="r">${x.amount ? money(x.amount) : ""}</td></tr>`; });
+  return h + `</table></div></div>`;
+}
+
+function vCat() {
+  const used = M.items.reduce((mx, it) => (it.code || it.name || it.group || it.unit || it.priceRaw !== null || it.ncc) ? it.i : mx, -1);
+  const last = Math.min(N_ITEM - 1, used + UI.catExtra);
+  const codes = {}, names = {}; M.items.forEach(it => { if (it.code) codes[it.code] = (codes[it.code] || 0) + 1; if (it.name) names[it.name] = (names[it.name] || 0) + 1; });
+  const q = UI.catQ.trim().toLowerCase();
+  const n = M.items.filter(it => it.code).length, noPrice = M.items.filter(it => it.code && !it.price).length, xl = M.items.filter(it => /XEM LẠI/i.test(it.note)).length, xn = M.items.filter(it => /XÁC NHẬN NCC/i.test(it.note)).length;
+  let h = `<div class="card"><div class="row"><h2 style="margin:0">Danh mục món</h2><div class="grow"></div>
+    <input type="text" class="t" style="width:280px" data-ui="catQ" data-key="ui-catQ" placeholder="Tìm tên / mã / NCC / ghi chú…" value="${esc(UI.catQ)}">
+    <button class="primary" data-act="catAdd" ${last >= N_ITEM - 1 ? "disabled" : ""}>+ Thêm món</button></div>
+    <p class="sub" style="margin:6px 0 0">Thêm món mới ở cuối bảng. Không xoá dòng – món không dùng nữa chọn “Ngưng”. Giá là giá ĐÃ GỒM VAT. ${n} món · ${noPrice} món chưa có giá · ${xl} giá cần xem lại · ${xn} món cần xác nhận NCC.</p></div>
+    <div class="wrap"><table><tr><th>STT</th><th>Mã món</th><th class="l">Nhóm</th><th class="l">Tên món</th><th>ĐVT</th><th>Đơn giá (gồm VAT)</th><th class="l">Nhà cung cấp</th><th>Trạng thái</th><th class="l">Ghi chú</th></tr>`;
+  for (let i = 0; i <= last; i++) {
+    const it = M.items[i], r = DM0 + i;
+    if (q && !(it.code + " " + it.name + " " + it.ncc + " " + it.note).toLowerCase().includes(q)) continue;
+    const dupC = it.code && codes[it.code] > 1, dupN = it.name && names[it.name] > 1;
+    h += `<tr class="${it.status === "Ngưng" ? "stop" : ""}"><td>${it.code ? i + 1 : ""}</td>
+      <td${dupC ? " style='background:#FDE2E2'" : ""}>${inp(SH.DM, "B" + r, "text", { w: "80px" })}</td><td>${inp(SH.DM, "C" + r, "text")}</td>
+      <td${dupN ? " style='background:#FDE2E2'" : ""}>${inp(SH.DM, "D" + r, "text", { w: "100%" })}</td><td>${inp(SH.DM, "E" + r, "text", { w: "60px" })}</td>
+      <td>${inp(SH.DM, "F" + r, "num", { w: "90px" })}</td><td${/XÁC NHẬN NCC/i.test(it.note) ? " style='background:#FFE699'" : ""}>${inp(SH.DM, "G" + r, "sel", { list: M.nccNames })}</td>
+      <td>${inp(SH.DM, "H" + r, "sel", { list: ["Đang dùng", "Ngưng"] })}</td><td${/XEM LẠI/i.test(it.note) ? " style='background:#FCE4D6'" : ""}>${inp(SH.DM, "I" + r, "text", { w: "100%" })}</td></tr>`;
+  }
+  return h + `</table></div>`;
+}
+
+function vSet() {
+  const c = (r, k, o) => inp(SH.CD, r, k, o);
+  const months = Array.from({ length: 12 }, (_, i) => String(i + 1));
+  let h = `<div class="card"><div class="row"><h3 style="margin:0">Nhập dữ liệu từ file Excel</h3><div class="grow"></div><label class="ghost" style="cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:8px">Chọn file Dat_VPP_2027.xlsx… <input type="file" id="impFile" accept=".xlsx" style="display:none"></label></div><p class="sub" style="margin:6px 0 0">Dùng 1 lần khi chuyển từ file Excel sang web (hoặc khôi phục). Trang chép Cài đặt, Danh mục, số đặt của các phòng, dấu Đã duyệt, số đã chốt; ô trùng sẽ bị ghi đè.</p></div>`;
+  h += `<div class="card"><h2>Cài đặt</h2>` + (M.auto ? `<p class="sub">Tháng đang mở tự theo tháng hiện tại. Các phòng nhập được đến hết ngày khoá, sau đó tự khoá. Phòng nộp trễ: chọn tháng ở ô “HR mở tay” để mở lại, xong thì xoá (chọn ô trống).</p>
+    <div class="row"><div><div class="lbl">Năm</div>${c("B3", "num", { w: "90px" })}</div>
+    <div><div class="lbl">Ngày khoá hằng tháng</div>${c("I3", "day", { w: "70px" })}</div>
+    <div><div class="lbl">HR mở tay tháng (trống = tự động)</div>${c("I4", "sel", { list: months })}</div>
+    <div style="margin-left:20px"><div class="lbl">Tháng đang mở</div><div class="val">${kyText(M.open)}</div></div>
+    <div><div class="lbl">Hạn nộp</div><div class="val">${esc(M.deadline)}</div></div>
+    <div><div class="lbl">Trạng thái</div><div class="val">${M.locked ? "🔒 Đã khoá" : "✏ Đang mở"}</div></div></div></div>`
+    : `<p class="sub">Mỗi tháng HR đổi 2 ô: Tháng đang mở và Hạn nộp.</p>
+    <div class="row"><div><div class="lbl">Năm</div>${c("B3", "num", { w: "90px" })}</div>
+    <div><div class="lbl">Tháng đang mở</div>${c("D3", "sel", { list: months })}</div>
+    <div><div class="lbl">Hạn nộp</div>${c("F3", "text", { w: "130px", ph: "dd/mm/yyyy" })}</div></div></div>`);
+  h += `<div class="card"><h3 style="margin-top:0">1. Địa chỉ giao hàng (tối đa 8)</h3><table><tr><th>STT</th><th class="l">Tên ngắn (tiêu đề cột)</th><th class="l">Địa chỉ đầy đủ</th><th class="l">Người nhận</th><th class="l">Số điện thoại</th><th class="l">Ghi chú giao hàng</th></tr>`;
+  M.addrs.forEach((a, i) => { h += `<tr><td>${i + 1}</td>${"BCDEF".split("").map(col => `<td>${c(col + a.r, "text")}</td>`).join("")}</tr>`; });
+  h += `</table><p class="sub" style="margin:6px 0 0">Đổi tên ngắn của địa chỉ thì phải chọn lại địa chỉ cho các phòng ở mục 3.</p></div>
+    <div class="card"><h3 style="margin-top:0">2. Nhà cung cấp (tối đa 10)</h3><table><tr><th>STT</th><th class="l">Tên nhà cung cấp</th><th class="l">Nhóm hàng</th><th class="l">Người liên hệ</th><th class="l">Số điện thoại</th><th class="l">Email / ghi chú</th></tr>`;
+  M.nccs.forEach((n, i) => { h += `<tr><td>${i + 1}</td>${"BCDEF".split("").map(col => `<td>${c(col + n.r, "text")}</td>`).join("")}</tr>`; });
+  h += `</table></div><div class="card"><h3 style="margin-top:0">3. Phòng ban (tối đa 30)</h3><p class="sub">Phòng mới: điền tên, địa chỉ, người liên hệ – có ngay phiếu của phòng. Đổi tên phòng: số đã đặt và tài khoản của phòng tự chuyển sang tên mới. Sau đó vào tab <b>Tài khoản</b> để cấp tài khoản cho người của phòng.</p>
+    <table><tr><th>STT</th><th class="l">Tên phòng ban (= tên sheet)</th><th class="l">Địa chỉ giao</th><th class="l">Người liên hệ</th><th class="l">Ghi chú</th><th>Sheet</th></tr>`;
+  M.depts.forEach(d => {
+    const sheetOk = !d.name || hasSheet(d.name);
+    h += `<tr><td>${d.k + 1}</td><td>${c("B" + d.r, "text")}</td><td${d.name && !d.addr ? " style='background:#FDE2E2'" : ""}>${c("C" + d.r, "sel", { list: M.addrNames })}</td><td>${c("D" + d.r, "text")}</td><td>${c("E" + d.r, "text")}</td>
+      <td>${!d.name ? "" : sheetOk ? "<span class='tag t-ok'>✔</span>" : `<button class="ghost" data-act="mkSheet" data-d="${esc(d.name)}">Tạo sheet</button>`}</td></tr>`;
+  });
+  const extraSheets = M.between.filter(s => s !== SH.MAU && !M.depts.some(d => d.name === s));
+  return h + `</table>${extraSheets.length ? `<div class="warnbox">⚠ Có sheet phòng chưa khai báo ở đây: ${extraSheets.map(esc).join(", ")}</div>` : ""}</div>`;
+}
+
+function sheetText(s, from) {
+  const c = book.cells[s]; if (!c) return [];
+  const rows = {}; for (const [ref, v] of c) { const r = +ref.replace(/^[A-Z]+/, ""); if (r < from) continue; (rows[r] = rows[r] || []).push([colIdx(ref), v]); }
+  return Object.keys(rows).map(Number).sort((a, b) => a - b).map(r => rows[r].sort((a, b) => a[0] - b[0]).map(x => x[1]));
+}
+function vGuide() {
+  let h = `<div class="card guide"><h2>Hướng dẫn</h2>
+    <h3>Đại diện phòng ban</h3>
+    <p>1. Lần đầu: HR thêm email của bạn vào danh sách. Mở trang, nhập email đó và một mật khẩu tự đặt (ít nhất 6 ký tự), bấm <b>Tạo mật khẩu lần đầu</b>. Các lần sau bấm <b>Đăng nhập</b>.</p>
+    <p>2. Vào <b>Phiếu đặt của phòng</b>. Ghi tên Người điền, nhập số lượng vào cột tháng đang mở (màu vàng). Không đặt thì để trống. Ô viền cam = vừa sửa, đang chờ tự lưu.</p>
+    <p>3. Không cần bấm lưu: sửa xong khoảng 1–2 giây trang tự lưu, góc trên báo <b>“✔ Đã tự lưu lúc …”</b>. Nếu báo “Chưa lưu được” thì đừng đóng trang, trang tự thử lại.</p>
+    <p>4. Cần bản Excel để gửi trưởng phòng duyệt: bấm <b>Tải phiếu của phòng (Excel)</b>. Tháng đang mở tự khoá sau ngày ${M.lockDay}; cần sửa sau đó thì báo HR.</p>
+    <p>Quên mật khẩu: ở trang đăng nhập nhập email, bấm <b>Quên mật khẩu?</b>, mở email và bấm link. Đổi mật khẩu: nút <b>Đổi mật khẩu</b> ở góc trên.</p></div>`;
+  if (!UI.hr) return h;
+  h += `<div class="card guide"><h3 style="margin-top:0">Hướng dẫn cho HR (nội dung sheet Hướng dẫn HR)</h3>`;
+  for (const row of sheetText(SH.HD, 3)) {
+    if (row.length === 1) { const t = T(row[0]); h += /^\d+\.\s/.test(t) ? `<h3>${esc(t)}</h3>` : `<p>${esc(t)}</p>`; }
+    else h += `<p>${row.map(v => esc(T(v))).join(" · ")}</p>`;
+  }
+  return h + `</div>`;
+}
+function vVer() {
+  const rows = sheetText(SH.PB, 5);
+  return `<div class="card"><h2>Phiên bản & nhật ký thay đổi</h2><table><tr><th>Phiên bản</th><th>Ngày</th><th class="l">Thay đổi</th></tr>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(fmtDate(r[1]))}</td><td class="l">${esc(r[2] ?? "")}</td></tr>`).join("")}</table></div>`;
+}
+
+// ======================= SỬA / LƯU =======================
+function setEdit(s, r, v, quiet) {
+  const k = s + "!" + r, ov = book.get(s, r), prev = edits.get(k);
+  const orig = prev ? prev.ov : ov;
+  if (same(orig, v)) edits.delete(k); else edits.set(k, { s, r, ov: orig, nv: v });
+  if (M.between.includes(s) && r !== "I5") {          // tự ghi Ngày cập nhật
+    const k5 = s + "!I5", t = todaySerial(), o5 = edits.has(k5) ? edits.get(k5).ov : book.get(s, "I5");
+    if (!same(o5, t)) edits.set(k5, { s, r: "I5", ov: o5, nv: t, auto: true });
+  }
+  if (!quiet) { rebuild(); render(); }
+}
+function commitInput(el) {
+  const s = el.dataset.s, r = el.dataset.r, k = el.dataset.k;
+  if (!UI.hr) {     // không đăng nhập: chỉ sửa phiếu của phòng mình, tháng đang mở, trước ngày khoá
+    const col = colIdx(r), row = +r.replace(/^[A-Z]+/, "");
+    const okCell = s === UI.dept && M.between.includes(s) && (r === "I4" || (row >= DP0 && (col === 5 + M.open || col === 18)));
+    if (!okCell || M.locked) { say("err", M.locked ? "Đã khoá – không nhập được nữa. Cần sửa thì báo HR." : "Bạn chỉ sửa được phiếu của phòng mình, ở cột tháng đang mở."); render(); return; }
+  }
+  let v;
+  if (k === "chk") v = el.checked ? el.dataset.on : null;
+  else {
+    const raw = el.value.trim();
+    if (raw === "") v = null;
+    else if (k === "int") {
+      if (!/^\d+$/.test(raw) || +raw > 9999) { el.classList.add("bad"); say("err", "Chỉ nhập số nguyên từ 0 đến 9999. Không đặt thì để trống."); return; }
+      v = +raw;
+    } else if (k === "num") {
+      const x = Number(raw.replace(/\./g, "").replace(",", "."));
+      if (!isFinite(x) || x < 0) { el.classList.add("bad"); say("err", "Chỉ nhập số (không âm)."); return; }
+      v = x;
+    } else if (k === "day") {
+      if (!/^\d+$/.test(raw) || +raw < 1 || +raw > 28) { el.classList.add("bad"); say("err", "Ngày khoá từ 1 đến 28."); return; }
+      v = +raw;
+    } else if (k === "sel" && s === SH.CD && (r === "D3" || r === "I4")) v = +raw;
+    else v = raw;
+  }
+  if (s === SH.CD && /^B(3[2-9]|[4-5]\d|6[01])$/.test(r) && v && /[\\\/:*?\[\]]/.test(v)) { el.classList.add("bad"); say("err", "Tên phòng không được chứa các ký tự \\ / : * ? [ ]"); return; }
+  say("", ""); setEdit(s, r, v);
+}
+// ======================= DỮ LIỆU TRÊN SUPABASE (bảng cells: sheet, ref, v) =======================
+const CFG = window.VPP_CONFIG || {};
+let sb = null, me = null, setupErr = "", lastSync = "", pulling = false;
+try {
+  if (!window.supabase) setupErr = "Không tải được thư viện supabase.js.";
+  else if (!CFG.url || !CFG.anonKey) setupErr = "Chưa điền địa chỉ (url) và khoá (anonKey) Supabase trong file config.js.";
+  else sb = window.supabase.createClient(CFG.url, CFG.anonKey);
+} catch (e) { setupErr = String(e.message || e); }
+const DEPT_RE = /^B(3[2-9]|[4-5]\d|6[01])$/;
+// "book" ảo, giống file Excel: mỗi phòng có tên trong Cài đặt (B32:B61) là 1 sheet
+function virtualBook() {
+  const cells = {};
+  const bk = {
+    names: [], cells, virtual: true,
+    has: sh => !!cells[sh] || bk.names.includes(sh),
+    get(sh, ref) { const c = cells[sh]; if (!c) return null; const v = c.get(ref); return v === undefined ? null : v; },
+    put(sh, ref, v) { const c = cells[sh] || (cells[sh] = new Map()); if (v === null || v === undefined || v === "") c.delete(ref); else c.set(ref, v); },
+    refreshNames() {
+      const d = []; for (let k = 0; k < MAXD; k++) { const n = T(V(SH.CD, "B" + (DEPT0 + k))); if (n && !d.includes(n)) d.push(n); }
+      bk.names = [SH.TC, SH.CD, SH.DM, SH.TN, SH.HD, SH.PB, SH.B, ...d, SH.E];
+    }
+  };
+  return bk;
+}
+async function fetchRows(since) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    let q = sb.from("cells").select("sheet,ref,v,updated_at").order("updated_at").order("sheet").order("ref").range(from, from + 999);
+    if (since) q = q.gte("updated_at", since);
+    const { data, error } = await q; if (error) throw error;
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out;
+}
+async function loadAll() {
+  const rows = await fetchRows(""), bk = virtualBook(); let ls = "";
+  for (const r of rows) { bk.put(r.sheet, r.ref, r.v); if (r.updated_at > ls) ls = r.updated_at; }
+  book = bk; lastSync = ls; bookMod = Date.now(); rebuild(); render();
+}
+// lấy các ô người khác vừa sửa (từ lần đọc trước)
+async function pull() {
+  if (!sb || !me || !book || pulling) return 0;
+  pulling = true;
+  try {
+    const rows = await fetchRows(lastSync); let n = 0;
+    for (const r of rows) {
+      if (!same(book.get(r.sheet, r.ref), r.v ?? null)) { book.put(r.sheet, r.ref, r.v); n++; }
+      if (r.updated_at > lastSync) lastSync = r.updated_at;
+    }
+    if (n) bookMod = Date.now();
+    return n;
+  } finally { pulling = false; }
+}
+async function upsertCells(rows) {
+  for (let i = 0; i < rows.length; i += 500) { const { error } = await sb.from("cells").upsert(rows.slice(i, i + 500)); if (error) throw error; }
+}
+// ---- Tự lưu: sửa xong 1,5 giây là ghi vào file (lỗi thì thử lại sau 10 giây) ----
+let saveTimer = null, saveFail = false, lastSaved = "";
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const a = document.activeElement;
+    if (busy || (a && a.dataset && a.dataset.s && a.value !== a.defaultValue)) return scheduleSave();   // đang gõ dở – chờ
+    if ([...edits.values()].some(e => !e.auto) || structOps.length) save();
+  }, saveFail ? 10000 : 1500);
+}
+async function save() {
+  if (busy || !sb || !me || !book) return;
+  clearTimeout(saveTimer);
+  busy = true; render();
+  try {
+    await pull();
+    const rows = [], lost = [], renames = [];
+    for (const e of edits.values()) {
+      const cur = book.get(e.s, e.r);
+      if (!e.auto && !same(cur, e.ov) && !same(cur, e.nv)) { lost.push(`${e.s} ô ${e.r}: người khác vừa sửa thành “${cur ?? ""}”`); continue; }
+      if (e.s === SH.CD && DEPT_RE.test(e.r) && T(e.ov) && T(e.nv) && T(e.ov) !== T(e.nv)) renames.push([T(e.ov), T(e.nv)]);
+      rows.push({ sheet: e.s, ref: e.r, v: e.nv === "" ? null : e.nv });
+    }
+    for (const [a, b] of renames) { const { error } = await sb.rpc("rename_dept", { old_name: a, new_name: b }); if (error) throw error; }
+    await upsertCells(rows);
+    const n = rows.filter(r => r.ref !== "I5" || r.sheet === SH.CD).length;
+    edits.clear(); structOps.length = 0;
+    if (renames.length) await loadAll(); else { await pull(); rebuild(); }
+    saveFail = false; lastSaved = new Date().toLocaleTimeString("vi-VN");
+    say(lost.length ? "warn" : "", lost.length ? `Đã lưu ${n} thay đổi lúc ${lastSaved}.\nKhông lưu ${lost.length} ô vì có người khác vừa sửa cùng ô – xem lại và nhập lại nếu cần:\n• ` + lost.join("\n• ") : "");
+  } catch (e) {
+    const m = (e && e.message) || String(e);
+    structOps.length = 0;
+    if (/row-level security|permission denied|42501/i.test(m + (e && e.code))) {
+      edits.clear(); saveFail = false;
+      try { await loadAll(); } catch { }
+      say("err", "Không lưu được: tháng này đã khoá hoặc bạn không có quyền sửa ô này. Trang đã tải lại số trên hệ thống. Cần sửa thì báo HR.");
+    } else if (/JWT|session|not authenticated/i.test(m)) {
+      saveFail = true; say("err", "Phiên đăng nhập đã hết. Đừng đóng trang: mở thẻ mới, đăng nhập lại, rồi quay lại thẻ này – trang tự lưu tiếp.");
+    } else {
+      saveFail = true; say("err", "Chưa lưu được: " + m + ". Trang sẽ tự thử lại. Đừng đóng trang khi còn báo chưa lưu.");
+    }
+  } finally { busy = false; render(); }
+}
+
+// ======================= XUẤT PHIẾU (mỗi NCC 1 file, mỗi điểm giao 1 sheet) =======================
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>
+<fonts count="6"><font><sz val="10"/><name val="Segoe UI"/></font><font><b/><sz val="16"/><color rgb="FF0A4AB8"/><name val="Segoe UI"/></font>
+<font><b/><sz val="10"/><color rgb="FF0A4AB8"/><name val="Segoe UI"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Segoe UI"/></font>
+<font><b/><sz val="12"/><color rgb="FF0A4AB8"/><name val="Segoe UI"/></font><font><sz val="10"/><color rgb="FF1C2A3F"/><name val="Segoe UI"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF1E6FD9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF1FB"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFAEC7E8"/></left><right style="thin"><color rgb="FFAEC7E8"/></right><top style="thin"><color rgb="FFAEC7E8"/></top><bottom style="thin"><color rgb="FFAEC7E8"/></bottom></border></borders>
+<cellStyleXfs count="1"><xf/></cellStyleXfs>
+<cellXfs count="12"><xf fontId="0"/><xf fontId="1" applyFont="1"/>
+<xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf fontId="4" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf fontId="5" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf fontId="3" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+<xf fontId="0" borderId="1" numFmtId="164" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf fontId="2" borderId="1" numFmtId="164" applyFont="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="3" numFmtId="164" applyFont="1" applyFill="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const PROT = `<sheetProtection algorithmName="SHA-512" hashValue="${SHEET_HASH}" saltValue="${SHEET_SALT}" spinCount="100000" sheet="1" objects="1" scenarios="1" formatColumns="0" formatRows="0"/>`;
+function sheetXml({ widths, rows, merges, heights, last, lastCol, landscape }) {
+  let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${NSM}" xmlns:r="${NSR}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colName(lastCol)}${last}"/>
+<sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>
+<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>`;
+  for (const r of Object.keys(rows).map(Number).sort((a, b) => a - b)) {
+    x += `<row r="${r}"${heights && heights[r] ? ` ht="${heights[r]}" customHeight="1"` : ""}>`;
+    for (const { c, v, s } of rows[r].sort((a, b) => a.c - b.c)) {
+      const ref = colName(c) + r;
+      if (v === null || v === undefined || v === "") x += `<c r="${ref}" s="${s}"/>`;
+      else if (typeof v === "number") x += `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+      else x += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    }
+    x += "</row>";
+  }
+  return x + `</sheetData>${PROT}${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}
+<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="${landscape ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+}
+function slipSheetXml(d, ncc, addr, list) {
+  const rows = {}, merges = [];
+  const put = (r, c, v, s) => { (rows[r] = rows[r] || []).push({ c, v, s }); };
+  const info = d.addrInfo[addr] || {};
+  put(1, 1, "PHIẾU GIAO HÀNG – " + ncc, 1); merges.push("A1:H1");
+  const head = [["Nhà cung cấp:", ncc, 3], ["Điểm giao:", addr, 3], ["Tháng:", d.month, 3],
+    ["Địa chỉ giao:", info.full || addr, 4], ["Người nhận:", [info.recv, info.phone].filter(Boolean).join("  ") + (info.note ? "  (" + info.note + ")" : ""), 4],
+    ["Liên hệ NCC:", d.nccInfo[ncc] || "", 4]];
+  head.forEach(([l, v, s], i) => { const r = 3 + i; put(r, 2, l, 2); put(r, 3, v, s); for (let c = 4; c <= 8; c++) put(r, c, null, s); merges.push(`C${r}:H${r}`); });
+  let total = 0; list.forEach(it => total += it.q[addr] * it.price);
+  put(9, 2, "Số món:", 2); put(9, 3, list.length, 3); put(9, 4, null, 3); merges.push("C9:D9");
+  put(9, 6, "Tổng tiền (gồm VAT):", 2); put(9, 7, total, 10); put(9, 8, null, 10); merges.push("G9:H9");
+  ["STT", "Mã món", "Tên món", "ĐVT", "Số lượng", "Đơn giá", "Thành tiền", "Ghi chú"].forEach((h, i) => put(11, i + 1, h, 5));
+  list.forEach((it, k) => { const r = 12 + k, q = it.q[addr]; put(r, 1, k + 1, 6); put(r, 2, it.code, 6); put(r, 3, it.name, 7); put(r, 4, it.unit, 6); put(r, 5, q, 9); put(r, 6, it.price || null, 8); put(r, 7, q * it.price, 8); put(r, 8, null, 7); });
+  const sig = 12 + list.length + 1;
+  put(sig, 3, "Người giao (NCC)", 11); put(sig, 8, "Người nhận (ký, ghi họ tên)", 11);
+  const last = sig + 3;
+  return { xml: sheetXml({ widths: [6, 10, 44, 8, 10, 12, 14, 26], rows, merges, heights: { 1: 26, 11: 22, [sig]: 20 }, last, lastCol: 8 }), last, total };
+}
+async function xlsxFrom(sheets) {      // [{nm, xml, last, lastCol}] → file .xlsx (mỗi sheet đã khoá)
+  const used = new Set();
+  sheets.forEach((s, i) => {
+    let nm = String(s.nm).replace(/[\\\/:*?\[\]]/g, "-").slice(0, 31) || ("Sheet" + (i + 1)); const base = nm; let k = 2;
+    while (used.has(nm.toLowerCase())) nm = base.slice(0, 28) + " " + k++;
+    used.add(nm.toLowerCase()); s.nm = nm;
+  });
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="${NSCT}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="${NSP}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="${NSM}" xmlns:r="${NSR}"><bookViews><workbookView/></bookViews><sheets>
+${sheets.map((s, i) => `<sheet name="${esc(s.nm)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>
+${sheets.map((s, i) => `<definedName name="_xlnm.Print_Area" localSheetId="${i}">'${esc(s.nm.replace(/'/g, "''"))}'!$A$1:$${colName(s.lastCol)}$${s.last}</definedName>`).join("")}</definedNames></workbook>`;
+  const wbr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="${NSP}">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  return zipBuild([{ name: "[Content_Types].xml", text: ct }, { name: "_rels/.rels", text: rels }, { name: "xl/workbook.xml", text: wb }, { name: "xl/_rels/workbook.xml.rels", text: wbr }, { name: "xl/styles.xml", text: STYLES },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: s.xml }))]);
+}
+async function slipWorkbook(d, ncc, addrList) {
+  const meta = addrList.map(addr => { const list = d.items.filter(it => it.ncc === ncc && it.q[addr] > 0), x = slipSheetXml(d, ncc, addr, list); return { nm: addr, xml: x.xml, last: x.last, lastCol: 8, n: list.length, total: x.total, addr }; });
+  return { blob: await xlsxFrom(meta), sheets: meta };
+}
+// ---- phiếu đặt của 1 phòng (tải xuống) ----
+function deptBook(d) {
+  const s = d.name, mo = M.open, q = M.Q[s], a = M.addrs.find(x => x.name === d.addr) || {};
+  const list = M.items.filter(it => (it.code || it.name) && q[it.i * 12 + mo - 1] > 0);
+  const rows = {}, merges = [], put = (r, c, v, st) => { (rows[r] = rows[r] || []).push({ c, v, s: st }); };
+  put(1, 1, "PHIẾU ĐẶT VĂN PHÒNG PHẨM – " + s, 1); merges.push("A1:I1");
+  [["Phòng ban:", s], ["Tháng:", kyText(mo)], ["Địa chỉ giao:", a.full ? `${d.addr} – ${a.full}` : (d.addr || "")], ["Người điền:", T(V(s, "I4"))], ["Ngày cập nhật:", fmtDate(V(s, "I5"))]]
+    .forEach(([l, v], i) => { const r = 3 + i; put(r, 2, l, 2); put(r, 3, v, 3); for (let c = 4; c <= 9; c++) put(r, c, null, 3); merges.push(`C${r}:I${r}`); });
+  let total = 0; list.forEach(it => total += q[it.i * 12 + mo - 1] * it.price);
+  put(9, 2, "Số món:", 2); put(9, 3, list.length, 3); put(9, 4, null, 3); merges.push("C9:D9");
+  put(9, 7, "Tổng tiền (gồm VAT):", 2); put(9, 8, total, 10); put(9, 9, null, 10); merges.push("H9:I9");
+  ["STT", "Mã món", "Nhóm", "Tên món", "ĐVT", "Số lượng", "Đơn giá", "Thành tiền", "Ghi chú"].forEach((h, i) => put(11, i + 1, h, 5));
+  list.forEach((it, k) => { const r = 12 + k, n = q[it.i * 12 + mo - 1]; put(r, 1, k + 1, 6); put(r, 2, it.code, 6); put(r, 3, it.group, 7); put(r, 4, it.name, 7); put(r, 5, it.unit, 6); put(r, 6, n, 9); put(r, 7, it.price || null, 8); put(r, 8, n * it.price, 8); put(r, 9, T(V(s, "R" + (DP0 + it.i))) || null, 7); });
+  const sig = 12 + list.length + 1; put(sig, 4, "Người đặt (ký, ghi họ tên)", 11); put(sig, 8, "Trưởng phòng duyệt", 11);
+  const last = sig + 3;
+  const s1 = { nm: kyText(mo).replace("/", "-"), xml: sheetXml({ widths: [6, 10, 16, 40, 8, 10, 12, 14, 24], rows, merges, heights: { 1: 26, 11: 22, [sig]: 20 }, last, lastCol: 9 }), last, lastCol: 9 };
+  const r2 = {}, p2 = (r, c, v, st) => { (r2[r] = r2[r] || []).push({ c, v, s: st }); };
+  p2(1, 1, `SỐ LƯỢNG ĐÃ ĐẶT CẢ NĂM ${M.year} – ${s}`, 1);
+  ["Mã món", "Tên món", "ĐVT", ...Array.from({ length: 12 }, (_, i) => "T" + (i + 1)), "Cả năm"].forEach((h, i) => p2(3, i + 1, h, 5));
+  const yl = M.items.filter(it => (it.code || it.name) && Array.from({ length: 12 }, (_, m) => q[it.i * 12 + m]).some(v => v));
+  yl.forEach((it, k) => { const r = 4 + k; p2(r, 1, it.code, 6); p2(r, 2, it.name, 7); p2(r, 3, it.unit, 6); let y = 0; for (let m = 0; m < 12; m++) { const v = q[it.i * 12 + m]; y += v; p2(r, 4 + m, v || null, 6); } p2(r, 16, y, 9); });
+  const last2 = Math.max(4, 3 + yl.length);
+  const s2 = { nm: "Cả năm", xml: sheetXml({ widths: [10, 40, 8, ...Array(12).fill(6), 9], rows: r2, merges: ["A1:P1"], heights: { 1: 26, 3: 22 }, last: last2, lastCol: 16, landscape: true }), last: last2, lastCol: 16 };
+  return { sheets: [s1, s2], fname: `Phieu_dat_${fileSafe(s)}_T${String(mo).padStart(2, "0")}-${M.year}.xlsx` };
+}
+async function downloadDept() {
+  let d = M.depts.find(x => x.name && x.name === UI.dept); if (!d || !hasSheet(d.name)) return;
+  if ([...edits.values()].some(e => !e.auto && e.s === d.name)) { await save(); d = M.depts.find(x => x.name === UI.dept); }
+  const { sheets, fname } = deptBook(d), blob = await xlsxFrom(sheets);
+  window.__dl = { fname, b64: await b64(await blob.arrayBuffer()) };
+  if (testBuf) return;
+  let where = "thư mục Tải xuống (Downloads)";
+  if (window.showSaveFilePicker) {
+    try {
+      const fh = await window.showSaveFilePicker({ id: "vpp_dl", startIn: "downloads", suggestedName: fname, types: [{ description: "Excel", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }] });
+      const w = await fh.createWritable(); await w.write(blob); await w.close(); where = "nơi bạn chọn (" + fh.name + ")";
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (e && e.name === "NoModificationAllowedError") { say("err", "Không ghi được: file cùng tên đang mở trong Excel. Đóng file rồi tải lại."); return; }
+      linkDownload(blob, fname);
+    }
+  } else linkDownload(blob, fname);
+  say("ok", `Đã lưu ${fname} vào ${where}. File đã khoá, chỉ để xem, in, gửi duyệt.`);
+}
+function linkDownload(blob, fname) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+const kyFile = m => m.replace(/^Tháng\s*/i, "").replace(/\//g, "-");
+const fileSafe = s => s.replace(/[\\\/:*?"<>|]/g, "-").trim();
+async function exportAll() {
+  const out = $("expRes");
+  if ([...edits.values()].some(e => !e.auto)) { await save(); if ([...edits.values()].some(e => !e.auto)) return; }
+  const d = slipData(UI.vm || M.open), p = plan(d);
+  if (!p.length) { say("warn", `Không có món nào cần giao trong ${d.month}.`); return; }
+  let folder = null, viaLink = false;
+  if (!testBuf) {
+    if (window.showDirectoryPicker) {
+      try { folder = await window.showDirectoryPicker({ id: "vpp_out", startIn: "downloads", mode: "readwrite" }); }
+      catch (e) { if (e && e.name === "AbortError") { say("", ""); return; } viaLink = true; }
+    } else viaLink = true;
+  }
+  busy = true; say("ok", "Đang xuất phiếu…");
+  try {
+    let html = "<ul>", nP = 0; window.__exported = [];
+    for (const { ncc, addrs } of p) {
+      const { blob, sheets } = await slipWorkbook(d, ncc, addrs), fname = fileSafe(ncc) + "_T" + kyFile(d.month) + ".xlsx";
+      if (folder) { const fh = await folder.getFileHandle(fname, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); }
+      else if (viaLink) { linkDownload(blob, fname); await new Promise(r => setTimeout(r, 400)); }
+      else window.__exported.push({ fname, sheets: sheets.map(s => [s.addr, s.n, s.total]), b64: await b64(await blob.arrayBuffer()) });
+      nP += sheets.length;
+      html += `<li><b>${esc(fname)}</b> – ${sheets.map(s => `${esc(s.addr)}: ${s.n} món, ${money(s.total)}đ`).join(" · ")}</li>`;
+    }
+    say("ok", `Đã xuất ${nP} phiếu trong ${p.length} file vào: ${folder ? folder.name : "thư mục Tải xuống (Downloads)"}. File đã khoá, chỉ để xem và in.`);
+    const o = $("expRes"); if (o) o.innerHTML = html + "</ul>";
+  } catch (e) {
+    say("err", (e && e.name === "NoModificationAllowedError") ? "Không ghi được: có file phiếu đang mở trong Excel. Đóng file đó rồi bấm lại." : ("Lỗi: " + (e.message || e)));
+  } finally { busy = false; render(); }
+}
+async function b64(ab) { const u = new Uint8Array(ab); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+
+// ======================= SỰ KIỆN =======================
+// ======================= ĐĂNG NHẬP =======================
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function loginCard() {
+  return `<div class="card first" style="max-width:460px"><h2>Đăng nhập</h2>
+  <p class="sub">Dùng email đã được HR cấp quyền. Lần đầu: nhập email, tự đặt mật khẩu rồi bấm <b>Tạo mật khẩu lần đầu</b>.</p>
+  <div class="lbl">Email</div><input id="auEm" class="t" type="email" autocomplete="username" style="width:100%" value="${esc(localStorage.getItem("vpp_email") || "")}">
+  <div class="lbl" style="margin-top:10px">Mật khẩu (ít nhất 6 ký tự)</div><input id="auPw" class="t" type="password" autocomplete="current-password" style="width:100%">
+  <div class="row" style="margin-top:14px"><button class="primary" data-act="signin">Đăng nhập</button><button class="ghost" data-act="signup">Tạo mật khẩu lần đầu</button></div>
+  <p class="sub" style="margin-top:14px"><a href="#" data-act="forgot">Quên mật khẩu?</a></p></div>`;
+}
+function authMsg(e) {
+  const m = (e && e.message) || String(e);
+  if (/invalid login/i.test(m)) return "Sai email hoặc mật khẩu. Lần đầu dùng thì bấm “Tạo mật khẩu lần đầu”.";
+  if (/already (been )?registered|already exists/i.test(m)) return "Email này đã có mật khẩu – bấm Đăng nhập (quên thì bấm Quên mật khẩu).";
+  if (/HR cấp quyền|database error saving new user/i.test(m)) return "Email này chưa được HR cấp quyền. Liên hệ HR.";
+  if (/rate limit|too many/i.test(m)) return "Thao tác quá nhiều lần, đợi vài phút rồi thử lại.";
+  if (/password/i.test(m) && /least|short|weak/i.test(m)) return "Mật khẩu quá ngắn hoặc quá dễ, đặt mật khẩu khác.";
+  return "Lỗi: " + m;
+}
+async function doAuth(kind) {
+  const email = ($("auEm").value || "").trim().toLowerCase(), pw = $("auPw").value;
+  if (!EMAIL_RE.test(email) || pw.length < 6) { say("err", "Nhập email và mật khẩu (ít nhất 6 ký tự)."); return; }
+  localStorage.setItem("vpp_email", email);
+  say("", kind === "signin" ? "Đang đăng nhập…" : "Đang tạo tài khoản…");
+  const { data, error } = kind === "signin" ? await sb.auth.signInWithPassword({ email, password: pw }) : await sb.auth.signUp({ email, password: pw });
+  if (error) { say("err", authMsg(error)); return; }
+  if (!data.session) { say("warn", "Đã tạo tài khoản nhưng hệ thống yêu cầu xác nhận email. Báo HR tắt “Confirm email” trong Supabase."); return; }
+  await afterLogin(data.session);
+}
+async function forgot() {
+  const email = (($("auEm") || {}).value || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) { say("err", "Nhập email ở ô Email trước, rồi bấm Quên mật khẩu."); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  say(error ? "err" : "ok", error ? authMsg(error) : "Đã gửi email đặt lại mật khẩu (xem cả thư rác). Bấm link trong email, trang sẽ hỏi mật khẩu mới.");
+}
+async function afterLogin(session) {
+  if (!session) { me = null; book = null; render(); return; }
+  const email = String(session.user.email || "").toLowerCase();
+  const { data, error } = await sb.from("members").select("email,role,dept").eq("email", email).maybeSingle();
+  if (error || !data) { await sb.auth.signOut(); me = null; book = null; say("err", error ? authMsg(error) : "Email này chưa được HR cấp quyền."); render(); return; }
+  me = data; UI.hr = data.role === "hr";
+  if (!UI.hr) UI.dept = data.dept || "";
+  say("", ""); render();
+  try { await loadAll(); } catch (e) { say("err", "Không tải được dữ liệu: " + ((e && e.message) || e)); }
+}
+async function newPassword(msg) {
+  const p = prompt(msg); if (p == null) return;
+  if (p.length < 6) { say("err", "Mật khẩu ít nhất 6 ký tự."); return; }
+  const { error } = await sb.auth.updateUser({ password: p });
+  say(error ? "err" : "ok", error ? authMsg(error) : "Đã đổi mật khẩu.");
+}
+$("login").onclick = async () => {
+  if ([...edits.values()].some(e => !e.auto) && !confirm("Còn thay đổi chưa lưu. Vẫn đăng xuất?")) return;
+  await sb.auth.signOut(); me = null; book = null; UI.hr = false; edits.clear(); accList = null; say("", ""); render();
+};
+$("pw").onclick = () => newPassword("Mật khẩu mới (ít nhất 6 ký tự):");
+
+// ======================= TÀI KHOẢN (HR) =======================
+let accList = null;
+async function loadAcc() {
+  const { data, error } = await sb.from("members").select("*").order("role").order("dept").order("email");
+  accList = error ? { err: error.message } : data; render();
+}
+function vAcc() {
+  if (!accList) { loadAcc(); return `<div class="card"><h2>Tài khoản</h2><p class="sub">Đang tải…</p></div>`; }
+  if (accList.err) return `<div class="card"><h2>Tài khoản</h2><div class="warnbox">${esc(accList.err)}</div></div>`;
+  const depts = M.depts.filter(d => d.name).map(d => d.name);
+  let h = `<div class="card"><h2>Tài khoản</h2><p class="sub">Chỉ email có trong danh sách mới đặt được mật khẩu và vào trang. Thêm xong, gửi người đó địa chỉ trang: họ nhập email, tự đặt mật khẩu, bấm <b>Tạo mật khẩu lần đầu</b>. Xoá khỏi danh sách = mất quyền ngay.</p>
+  <h3>Thêm 1 người</h3><div class="row"><input id="acEm" class="t" type="email" placeholder="email@vietmap.vn" style="width:230px">
+  <select id="acRole" class="t"><option value="dept">Đại diện phòng</option><option value="hr">HR (toàn quyền)</option></select>
+  <select id="acDept" class="t"><option value="">– Phòng –</option>${depts.map(d => `<option>${esc(d)}</option>`).join("")}</select>
+  <input id="acName" class="t" placeholder="Họ tên (không bắt buộc)" style="width:180px">
+  <button class="primary" data-act="accAdd">Thêm</button></div>
+  <h3>Thêm theo danh sách</h3><p class="sub" style="margin:0 0 6px">Dán từ Excel, mỗi dòng: <b>email</b> · <b>tên phòng</b> · họ tên (không bắt buộc). Tên phòng phải đúng như ở Cài đặt.</p>
+  <textarea id="acBulk" class="t" rows="5" style="width:100%;font-family:inherit" placeholder="nguyenvana@vietmap.vn&#9;Kế toán&#9;Nguyễn Văn A"></textarea>
+  <div class="row" style="margin-top:6px"><button class="primary" data-act="accBulk">Thêm cả danh sách</button><button class="ghost" data-act="accReload">Tải lại</button></div></div>`;
+  h += `<div class="card"><div class="wrap"><table><tr><th class="l">Email</th><th class="l">Họ tên</th><th>Quyền</th><th class="l">Phòng</th><th></th></tr>`;
+  for (const m of accList) h += `<tr><td class="l">${esc(m.email)}</td><td class="l">${esc(m.full_name || "")}</td><td>${m.role === "hr" ? "HR" : "Phòng"}</td><td class="l">${esc(m.dept || "")}${m.role === "dept" && !depts.includes(m.dept) ? ` <span class="tag t-w">⚠ không có phòng này</span>` : ""}</td><td>${m.email === me.email ? "(bạn)" : `<button class="ghost" data-act="accDel" data-e="${esc(m.email)}">Xoá</button>`}</td></tr>`;
+  return h + `</table></div></div>`;
+}
+async function accSave(rows, msg) {
+  const { error } = await sb.from("members").upsert(rows);
+  if (error) { say("err", "Lỗi: " + error.message); return false; }
+  say("ok", msg); accList = null; render(); return true;
+}
+async function accAdd() {
+  const email = $("acEm").value.trim().toLowerCase(), role = $("acRole").value, dept = $("acDept").value, name = $("acName").value.trim();
+  if (!EMAIL_RE.test(email)) { say("err", "Email không hợp lệ."); return; }
+  if (role === "dept" && !dept) { say("err", "Chọn phòng cho tài khoản này."); return; }
+  await accSave([{ email, role, dept: role === "dept" ? dept : null, full_name: name || null }], `Đã cấp quyền cho ${email}. Gửi người đó địa chỉ trang để tự đặt mật khẩu.`);
+}
+async function accBulk() {
+  const depts = M.depts.filter(d => d.name).map(d => d.name), rows = [], bad = [];
+  for (const ln of $("acBulk").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
+    const [e, d, n] = ln.split(/\t|;|,/).map(s => (s || "").trim()), email = (e || "").toLowerCase();
+    if (!EMAIL_RE.test(email) || !depts.includes(d)) { bad.push(ln); continue; }
+    rows.push({ email, role: "dept", dept: d, full_name: n || null });
+  }
+  if (!rows.length) { say("err", "Không có dòng hợp lệ. Mỗi dòng: email, tên phòng (đúng như Cài đặt), họ tên."); return; }
+  await accSave(rows, `Đã cấp quyền cho ${rows.length} người.` + (bad.length ? `\nBỏ qua ${bad.length} dòng sai email hoặc sai tên phòng:\n• ` + bad.join("\n• ") : ""));
+}
+async function accDel(email) {
+  if (!confirm(`Xoá quyền của ${email}? Người này sẽ không vào trang được nữa.`)) return;
+  const { error } = await sb.from("members").delete().eq("email", email);
+  if (error) { say("err", "Lỗi: " + error.message); return; }
+  say("ok", "Đã xoá quyền của " + email); accList = null; render();
+}
+
+// ======================= NHẬP TỪ FILE EXCEL (chuyển dữ liệu / khôi phục) =======================
+async function importExcel(file) {
+  if (!UI.hr) return;
+  if (!confirm(`Nhập dữ liệu từ “${file.name}” lên web? Ô trùng sẽ bị ghi đè.`)) return;
+  busy = true; render(); say("ok", "Đang đọc file…");
+  try {
+    const bk = await loadBook(await file.arrayBuffer());
+    if (!bk.has(SH.CD) || !bk.has(SH.DM)) throw new Error("File không có sheet Cài đặt / Danh mục – không phải file đặt VPP.");
+    const rows = [], add = (s, ref, v) => rows.push({ sheet: s, ref, v });
+    for (const s of [SH.CD, SH.DM, SH.HD, SH.PB]) for (const [ref, v] of bk.cells[s] || []) add(s, ref, v);
+    for (let k = 0; k < MAXD; k++) { const v = bk.get(SH.TC, "I" + (12 + k)); if (v != null) add(SH.TC, "I" + (12 + k), v); }
+    for (let k = 0; k < MAXD; k++) for (let mo = 0; mo < 12; mo++) { const ref = colName(CHOT0 + mo) + (B2_0 + k), v = bk.get(SH.TN, ref); if (v != null) add(SH.TN, ref, v); }
+    const ib = bk.names.indexOf(SH.B), ie = bk.names.indexOf(SH.E), depts = ib >= 0 && ie > ib ? bk.names.slice(ib + 1, ie) : [];
+    for (const s of depts) for (const [ref, v] of bk.cells[s] || []) {
+      const col = colIdx(ref), row = +ref.replace(/^[A-Z]+/, "");
+      if (ref === "I4" || ref === "I5" || (row >= DP0 && row < DP0 + N_ITEM && col >= 6 && col <= 18)) add(s, ref, v);
+    }
+    say("ok", `Đang ghi ${rows.length} ô…`);
+    await upsertCells(rows);
+    await loadAll();
+    say("ok", `Đã nhập ${rows.length} ô từ ${file.name} (${depts.length} phòng).`);
+  } catch (e) { say("err", "Không nhập được: " + ((e && e.message) || e)); }
+  finally { busy = false; render(); }
+}
+$("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { UI.tab = b.dataset.tab; render(); window.scrollTo(0, 0); } };
+const view = $("view");
+view.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.s) return commitInput(el);
+  const u = el.dataset.ui; if (!u) return;
+  if (el.id === "impFile") { if (el.files[0]) importExcel(el.files[0]); el.value = ""; return; }
+  if (u === "dept") { if (!UI.hr) return; UI.dept = el.value; localStorage.setItem("vpp_dept", UI.dept); }
+  else if (u === "vm") { UI.vm = +el.value; UI.pgSel = null; }
+  else if (u === "only" || u === "monthOnly" || u === "yearOnly") UI[u] = el.checked;
+  else if (u === "grp" || u === "poNcc") UI[u] = el.value;
+  else if (u === "chotM") { UI.chotM = +el.value; return; }
+  else return;
+  render();
+});
+view.addEventListener("input", e => { const u = e.target.dataset.ui; if (u === "q" || u === "catQ") { UI[u] = e.target.value; render(); } });
+view.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.s && e.target.tagName === "INPUT") { e.preventDefault(); e.target.blur(); } });
+view.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "signin" || a === "signup") doAuth(a);
+  else if (a === "forgot") { e.preventDefault(); forgot(); }
+  else if (a === "accAdd") accAdd();
+  else if (a === "accBulk") accBulk();
+  else if (a === "accDel") accDel(b.dataset.e);
+  else if (a === "accReload") { accList = null; render(); }
+  else if (a === "goOrder") { UI.tab = "order"; render(); window.scrollTo(0, 0); }
+  else if (a === "goDept") { if (!UI.hr && b.dataset.d !== UI.dept) return; UI.dept = b.dataset.d; localStorage.setItem("vpp_dept", UI.dept); UI.tab = "order"; render(); window.scrollTo(0, 0); }
+  else if (a === "print") window.print();
+  else if (a === "pgSel") { UI.pgSel = [b.dataset.n, b.dataset.a]; render(); }
+  else if (a === "pgClose") { UI.pgSel = null; render(); }
+  else if (a === "export") exportAll();
+  else if (a === "dlDept") downloadDept();
+  else if (a === "catAdd") { UI.catExtra++; UI.catQ = ""; render(); window.scrollTo(0, document.body.scrollHeight); }
+  else if (a === "chot") {
+    const mo = UI.chotM || M.open, y = yearCalc();
+    if (!confirm(`Chốt số lượng tháng ${mo} của các phòng (ghi đè số đã chốt trước đó của tháng này)?`)) return;
+    for (const x of y.dept) if (x.d.name && x.mm) setEdit(SH.TN, colName(CHOT0 + mo - 1) + (B2_0 + x.d.k), x.mm[mo - 1], true);
+    rebuild(); render(); say("ok", `Đã chốt tháng ${mo}. Trang đang tự lưu.`);
+  }
+  else if (a === "mkSheet") {
+    const name = b.dataset.d;
+    if (!confirm(`Tạo sheet mới “${name}” (sao chép từ Mẫu phòng) và lưu file ngay, cùng các thay đổi đang chờ?`)) return;
+    structOps.push({ type: "addDept", name }); await save();
+  }
+});
+window.addEventListener("beforeunload", e => { if ([...edits.values()].some(x => !x.auto)) { e.preventDefault(); e.returnValue = ""; } });
+// Tự cập nhật số người khác vừa nhập (10 giây/lần, không vẽ lại khi đang gõ)
+setInterval(async () => {
+  if (!sb || !me || !book || busy || document.hidden) return;
+  try {
+    if (!(await pull())) return;
+    rebuild();
+    const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;
+    render();
+  } catch (e) { /* mất mạng – lần sau thử lại */ }
+}, 10000);
+document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "auPw" || e.target.id === "auEm")) { e.preventDefault(); doAuth("signin"); } });
+(async () => {
+  if (!sb) { render(); return; }
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev === "PASSWORD_RECOVERY") setTimeout(() => newPassword("Đặt mật khẩu mới (ít nhất 6 ký tự):"), 300);
+    if (ev === "SIGNED_OUT") { me = null; book = null; UI.hr = false; render(); }
+  });
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) await afterLogin(data.session); else render();
+})();
+</script>
+</body>
+</html>
