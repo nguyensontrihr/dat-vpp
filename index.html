@@ -718,7 +718,7 @@ function sheetText(s, from) {
 function vGuide() {
   let h = `<div class="card guide"><h2>Hướng dẫn</h2>
     <h3>Đại diện phòng ban</h3>
-    <p>1. Lần đầu: HR thêm email của bạn vào danh sách. Mở trang, nhập email đó và một mật khẩu tự đặt (ít nhất 6 ký tự), bấm <b>Tạo mật khẩu lần đầu</b>. Các lần sau bấm <b>Đăng nhập</b>.</p>
+    <p>1. HR thêm email của bạn vào danh sách là có tài khoản. Mở trang, nhập email và mật khẩu mặc định HR gửi, bấm <b>Đăng nhập</b>, rồi bấm <b>Đổi mật khẩu</b> để đặt mật khẩu riêng.</p>
     <p>2. Vào <b>Phiếu đặt của phòng</b>. Ghi tên Người điền, nhập số lượng vào cột tháng đang mở (màu vàng). Không đặt thì để trống. Ô viền cam = vừa sửa, đang chờ tự lưu.</p>
     <p>3. Không cần bấm lưu: sửa xong khoảng 1–2 giây trang tự lưu, góc trên báo <b>“✔ Đã tự lưu lúc …”</b>. Nếu báo “Chưa lưu được” thì đừng đóng trang, trang tự thử lại.</p>
     <p>4. Cần bản Excel để gửi trưởng phòng duyệt: bấm <b>Tải phiếu của phòng (Excel)</b>. Tháng đang mở tự khoá sau ngày ${M.lockDay}; cần sửa sau đó thì báo HR.</p>
@@ -1051,15 +1051,15 @@ async function b64(ab) { const u = new Uint8Array(ab); let s = ""; for (let i = 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 function loginCard() {
   return `<div class="card first" style="max-width:460px"><h2>Đăng nhập</h2>
-  <p class="sub">Dùng email đã được HR cấp quyền. Lần đầu: nhập email, tự đặt mật khẩu rồi bấm <b>Tạo mật khẩu lần đầu</b>.</p>
+  <p class="sub">Dùng email đã được HR cấp quyền. Lần đầu dùng mật khẩu mặc định HR cung cấp, vào xong nên bấm <b>Đổi mật khẩu</b> ở góc trên.</p>
   <div class="lbl">Email</div><input id="auEm" class="t" type="email" autocomplete="username" style="width:100%" value="${esc(localStorage.getItem("vpp_email") || "")}">
   <div class="lbl" style="margin-top:10px">Mật khẩu (ít nhất 6 ký tự)</div><input id="auPw" class="t" type="password" autocomplete="current-password" style="width:100%">
-  <div class="row" style="margin-top:14px"><button class="primary" data-act="signin">Đăng nhập</button><button class="ghost" data-act="signup">Tạo mật khẩu lần đầu</button></div>
+  <div class="row" style="margin-top:14px"><button class="primary" data-act="signin">Đăng nhập</button></div>
   <p class="sub" style="margin-top:14px"><a href="#" data-act="forgot">Quên mật khẩu?</a></p></div>`;
 }
 function authMsg(e) {
   const m = (e && e.message) || String(e);
-  if (/invalid login/i.test(m)) return "Sai email hoặc mật khẩu. Lần đầu dùng thì bấm “Tạo mật khẩu lần đầu”.";
+  if (/invalid login/i.test(m)) return "Sai email hoặc mật khẩu (hoặc email chưa được HR cấp quyền).";
   if (/already (been )?registered|already exists/i.test(m)) return "Email này đã có mật khẩu – bấm Đăng nhập (quên thì bấm Quên mật khẩu).";
   if (/HR cấp quyền|database error saving new user/i.test(m)) return "Email này chưa được HR cấp quyền. Liên hệ HR.";
   if (/rate limit|too many/i.test(m)) return "Thao tác quá nhiều lần, đợi vài phút rồi thử lại.";
@@ -1114,7 +1114,7 @@ function vAcc() {
   if (!accList) { loadAcc(); return `<div class="card"><h2>Tài khoản</h2><p class="sub">Đang tải…</p></div>`; }
   if (accList.err) return `<div class="card"><h2>Tài khoản</h2><div class="warnbox">${esc(accList.err)}</div></div>`;
   const depts = M.depts.filter(d => d.name).map(d => d.name);
-  let h = `<div class="card"><h2>Tài khoản</h2><p class="sub">Chỉ email có trong danh sách mới đặt được mật khẩu và vào trang. Thêm xong, gửi người đó địa chỉ trang: họ nhập email, tự đặt mật khẩu, bấm <b>Tạo mật khẩu lần đầu</b>. Xoá khỏi danh sách = mất quyền ngay.</p>
+  let h = `<div class="card"><h2>Tài khoản</h2><p class="sub">Chỉ email có trong danh sách mới đặt được mật khẩu và vào trang. Thêm xong là có tài khoản ngay với mật khẩu mặc định; gửi người đó địa chỉ trang và dặn đổi mật khẩu sau lần đầu. Xoá khỏi danh sách = mất quyền ngay.</p>
   <h3>Thêm 1 người</h3><div class="row"><input id="acEm" class="t" type="email" placeholder="email@vietmap.vn" style="width:230px">
   <select id="acRole" class="t"><option value="dept">Đại diện phòng</option><option value="hr">HR (toàn quyền)</option></select>
   <select id="acDept" class="t"><option value="">– Phòng –</option>${depts.map(d => `<option>${esc(d)}</option>`).join("")}</select>
@@ -1136,7 +1136,7 @@ async function accAdd() {
   const email = $("acEm").value.trim().toLowerCase(), role = $("acRole").value, dept = $("acDept").value, name = $("acName").value.trim();
   if (!EMAIL_RE.test(email)) { say("err", "Email không hợp lệ."); return; }
   if (role === "dept" && !dept) { say("err", "Chọn phòng cho tài khoản này."); return; }
-  await accSave([{ email, role, dept: role === "dept" ? dept : null, full_name: name || null }], `Đã cấp quyền cho ${email}. Gửi người đó địa chỉ trang để tự đặt mật khẩu.`);
+  await accSave([{ email, role, dept: role === "dept" ? dept : null, full_name: name || null }], `Đã cấp quyền cho ${email}. Gửi người đó địa chỉ trang và mật khẩu mặc định.`);
 }
 async function accBulk() {
   const depts = M.depts.filter(d => d.name).map(d => d.name), rows = [], bad = [];
